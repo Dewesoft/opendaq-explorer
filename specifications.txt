@@ -1,0 +1,359 @@
+AI OpenDAQ Demo — Application Specifications
+=============================================
+
+OVERVIEW
+--------
+- C++20 / Qt6 desktop application (MSVC 19.44 / VS2022 BuildTools)
+- openDAQ C++ SDK 3.41.0 (installed at C:\opendaq-3.41 / C:\Program Files\opendaq)
+- Qt6 from C:\Users\Spectra\radioconda\Library
+- Build system: CMake 4.3.2 + Ninja via build.ps1 (sets MSVC env + Windows SDK PATH)
+- Dark theme: background #1A1A1A / #242424, accent orange #F97316, text #EEEEEE / #CCCCCC
+- Window state persistence (geometry, maximized, last active tab) via QSettings
+  ("OpenDAQ" / "AIOpenDAQ_Demo" → HKCU\Software\OpenDAQ\AIOpenDAQ_Demo)
+- Three tabs: Devices | Configuration | Live View
+
+RUN COMMAND
+-----------
+  $env:QT_QPA_PLATFORM_PLUGIN_PATH = "...\build\platforms"
+  $env:PATH = "C:\Users\Spectra\radioconda\Library\bin;C:\Program Files\opendaq\bin;$env:PATH"
+  cd "...\build"; .\AIOpenDAQ_Demo.exe
+
+
+TAB 1 — DEVICES
+---------------
+- On first visit, starts a background ScanWorker (QThread) to discover available
+  openDAQ devices. A full-screen scanning overlay ("📡 Scanning for devices…") is
+  shown while the scan runs. Scan runs only once; revisiting the tab skips it.
+- After scan, discovered devices are shown in a QListWidget.
+  Each item displays: <icon>  <device name>  [<connection string>]
+  - ⚫ grey circle = disconnected
+  - ✅ check mark = connected
+- Clicking the icon area toggles connect / disconnect.
+  Clicking the row text selects it without changing connection state.
+- On connect, tries endpoints in priority order for daq:// discovery strings:
+    1. daq.opcua:// IPv4  (full config + streaming — preferred)
+    2. daq.opcua:// IPv6
+    3. daq://            (SDK resolves)
+    4. daq.ns:// IPv4    (streaming-only, last resort)
+  The first successfully connected endpoint is stored as m_resolvedEndpoints[connStr].
+- Connected device list persisted in QSettings ("connectedDevices").
+  On startup, previously connected devices are reconnected in a background
+  ReconnectWorker thread before the scan runs.
+- Emits devicesChanged() → ConfigurationTab and LiveViewTab rebuild.
+- Emits selectionChanged(name) for cross-tab channel sync.
+- Error dialog for connection failures uses a copyable QTextEdit (not QMessageBox).
+- QSettings key "lastSelectedName" persists the last-selected channel/signal name
+  across sessions for cross-tab sync.
+
+
+TAB 2 — CONFIGURATION
+----------------------
+Vertical layout: a toolbar across the top, then a three-column area below,
+separated by a non-collapsible QSplitter (default 1:2:2 ratio).
+
+Toolbar (top of tab)
+  - Flat, dark toolbar (accent-orange icons/text) acting on the current selection.
+  - "Device actions" operate on the DEVICE that owns the selected tree node
+    (the node itself if a device is selected). "Component status" acts on the
+    selected component.
+  - Every control enables/disables from the current selection and device
+    capability; all disabled when nothing is selected or the device is view-only.
+
+  Device actions:
+  - Operation mode — QComboBox listing getAvailableOperationModes(), reflecting
+    getOperationMode(); setOperationMode() on change. Hidden/disabled when the
+    device exposes no operation modes.
+    Rename Operation mode "Operation" to "Configuration" and "Safe operation" to "Operation";
+    When in Idle or Configuration (original Operation), set Locked to False;
+    When in Operation (original Safe operation), set Locked to True;
+  - Add Function Block — opens a dialog listing getAvailableFunctionBlockTypes();
+    on accept calls addFunctionBlock(typeId). Disabled when no FB types available.
+    Add function block button is enabled also when child items are selected in the tree.
+    In the popup only show human readable names of the function blocks. 
+    If the tree item is selected which can add instances or sub function blocks, show that selection and add child items.
+  - Remove Function Block — enabled only when the selected node is a function
+    block; calls the parent device's removeFunctionBlock(fb).
+  - Load Config — opens a file-open dialog (*.ods); reads the file text and calls
+    loadConfiguration(text); 
+    when loading setup, show the popup that Setup file is loading, also change the cursor to hourglass;
+  - Save Config — opens a file-save dialog (*.ods); writes saveConfiguration()
+    (openDAQ JSON) to the chosen file.
+    when loading setup, show the popup that Setup file is loading, also change the cursor to hourglass.
+  Component status:
+  - Active — checkable toggle reflecting getActive(); setActive() on toggle.
+    If Active, show the text Active and border of the button in light green, if not active, show it normal with label Inactive;
+  - Attributes — opens a dialog listing the component's attributes;
+  - Status — button showing the primary status value; The Name should be "Status", then it should show the Status Description
+  If Status is Ok, then make the button color Green, if it is "Warning" make it yellow and make it red when there is an "Error"; 
+   The button border and text should be light vivid color, the body should have darker (but same base) color; 
+   on click opens a popup with a table of getStatusContainer().getStatuses() (name, value, and message from
+    getStatusMessage()). Refreshes live on the StatusChanged core event (id 120):
+    PropertyEditor's component core-event subscription emits statusChanged, which
+    ConfigurationTab connects to updateToolbarState().
+
+Column 1 — Device Tree
+  - Hierarchical QTreeWidget of all connected devices.
+  - Tree structure per device:
+      🖥 <DeviceName>  (bold, orange)
+        ├── 📁  Channels
+        │     └── 📡  <ChannelName>
+        │           └── ⚙  <FunctionBlock>
+        │                 └── 🔌  <InputPort>
+        ├── 📁  Function Blocks (top-level)
+        │     └── ⚙  <FunctionBlock>
+        │           └── 🔌  <InputPort>
+        ├── 🖥  Sub-Devices (recursive)
+        └── 📁  Signals  (fallback for native-streaming pseudo-devices)
+              └── 📶  <SignalName>
+  - Each function block lists its own input ports. Its CHILD function-block
+    instances are intentionally NOT shown in the tree — a host block such as
+    "IIR filter math 1" appears in the tree, but its child instances
+    ("IIR filter 1", "IIR filter 2") are managed in the Instances & Previews
+    column (Column 3) when the host is selected. addFunctionBlockNode() therefore
+    does not recurse into fb.getFunctionBlocks().
+  - Channel / function-block / input-port items carry a colored status dot
+    (statusDotIcon): red for any "Error" status, orange for any "Warning"
+    (from getStatusContainer()), otherwise green when active / grey when inactive.
+    The dot updates live for the selected component on the StatusChanged and
+    Active AttributeChanged core events (updateTreeIconsFor); others refresh on the
+    next tree rebuild.
+  - Each item stores a ref-counted IComponent* pointer (UserRole+1),
+    connection string (UserRole+2), and type tag (UserRole+3):
+    "device" | "channel" | "fb" | "port" | "signal" | "folder".
+  - Selecting any node loads properties in the Property Editor and starts
+    live preview in the Signal Preview Panel.
+  - If the connection string is in viewonly_devices, all properties are read-only.
+  - Tree is rebuilt on tab activation and whenever devicesChanged fires.
+  - restoreTreeSelection() re-selects the last-selected item by name after rebuild.
+  - Expand/collapse state is persisted across restarts: itemExpanded/itemCollapsed
+    → saveTreeExpansion() writes the expanded + collapsed node paths (path = item
+    texts from root joined by 0x1F) to QSettings (configTreeExpanded /
+    configTreeCollapsed). applyTreeExpansion() restores them after each rebuild;
+    nodes with no saved entry keep their build-time default (devices/folders
+    expanded). A m_restoringTree guard suppresses saves during rebuild.
+  - Stored IComponent refs are release-ref'd before tree is cleared.
+
+Column 2 — Property Editor
+  - Renders the visible_properties of the selected component (falls back to
+    getAllProperties if visible set is empty).
+  - Header label: "Properties" or "Properties — Connected as view only".
+    No Active control here — the Active toggle lives in the tab toolbar (see
+    Toolbar → Active). The editor still watches the component's Active attribute
+    via the CoreEvent subscription and emits activeChanged so the toolbar button,
+    tree dot icon, and signal preview stay in sync when a remote client toggles it.
+  - Scrollable form (QScrollArea → QFormLayout).
+  - Collapsible groups (CollapsibleGroup widget) for nested object properties,
+    with expand/collapse state persisted in m_groupState (QMap<QString,bool>).
+  - saveGroupState() walks child widgets to persist group state before reload.
+
+  Property type → widget mapping:
+    ctProc / ctFunc         QPushButton (no left label, button text = property name)
+                              On click: calls procedure (IProcedure::operator()()) or
+                              function (IFunction::operator()()) and shows return value
+                              as button text for 1 second in orange (#F97316), then reverts.
+                              Error text shown on click failure.
+    ctObject (nested)       CollapsibleGroup → child QFormLayout with recursive rows
+    Selection property      QComboBox — string-backed: writes label string; int-backed:
+      (non-float)             writes integer index
+    ctBool                  QCheckBox
+    ctInt                   QSpinBox (no arrows; respects min/max; optional ▼ dropdown
+                              for suggested/selection values)
+    ctFloat                 SmartDoubleSpinBox (6 sig figs, no trailing zeros, unit suffix);
+                              optional ▼ dropdown for suggested/selection values;
+                              falls back to getSelectionValues() if getSuggestedValues()
+                              returns empty
+    ctString / other        QLineEdit; optional ▼ dropdown for suggested values
+
+  - Read-only fields: background #2a2a2a, color #666666, widget disabled.
+  - Every write calls setPropertyValue then emits propertyWritten(component) which
+    triggers a full form rebuild so dependent/dynamic properties update.
+  - Proc/func buttons do NOT emit propertyWritten (the CoreEvent subscription
+    handles reload if the call changes state — avoids destroying the button
+    before the 1-second result display).
+
+  Remote change detection:
+  - Subscribes to getOnComponentCoreEvent() for PropertyValueChanged (id=0) and
+    PropertyObjectUpdateEnd (id=10) to detect changes made by other clients.
+  - Subscription uses daq::EventHandlerImpl + delegate<> in global namespace.
+  - Re-subscribes only when the selected component pointer changes (not on every
+    load()) to avoid missing events during self-triggered reloads.
+  - Handler posts a queued QMetaObject::invokeMethod to reload on the UI thread.
+  - Destructor and clear() unsubscribe via m_propChangeEvent.removeHandler().
+
+  Right-click context menu (all field types):
+  - QMenu without parent (avoids crash: parenting to the widget causes double-free
+    when CoreEvent reload destroys the widget while menu.exec() is running).
+  - Global position captured before exec().
+  - Stylesheet: dark #242424 background, orange selected, grey (#888) disabled items.
+  - All metadata displayed inline as disabled (non-clickable) items:
+      Name, Type, Value, Default, Read Only, Visible,
+      Unit, Min, Max, Suggested Values, Selection Values,
+      Referenced Property, Coercer, Validator, Description
+  - showMetadataDialog() still exists but is no longer called from context menus.
+
+Column 3 — Instances & Previews
+  - Container = a top bar (title + "+ Add Instance" button) over a vertical
+    QSplitter (m_instanceSplitter) that stacks one SignalPreviewPanel per shown
+    instance. ConfigurationTab::rebuildPreviewColumn(component) dispatches:
+      * Instance host — the selected component is a function block that hosts
+        child instances (has child function blocks, OR can add child FB types,
+        e.g. "IIR filter math"): one SignalPreviewPanel per child instance, each
+        titled with the child's name. The top-bar title is "Instances & Previews"
+        and "+ Add Instance" is shown. 1 instance = full height, 2 = split, N = N
+        stacked resizable sections.
+      * A host always has at least one instance: if it has none,
+        autoCreateInstance() adds one (first available FB type) and connects its
+        first input port to the first available signal so it produces data
+        immediately, then the column rebuilds.
+      * The ✕ remove button is shown on an instance ONLY when more than one
+        instance exists — the last remaining instance cannot be removed (also
+        guarded in the remove handler).
+      * Otherwise — a single SignalPreviewPanel previews the selected component
+        (channel/signal/leaf FB); the top-bar title is "Preview" and "+ Add
+        Instance" is hidden. NOTE: a channel IS-A function block in openDAQ, but
+        isInstanceHost() explicitly excludes channels (asPtrOrNull<IChannel>) so a
+        channel always shows a plain preview of its output signals, never the
+        instance manager. So the title reads "Instances & Previews" only for a
+        selected instance host, and "Preview" for everything else.
+  - Theme: the top bar (background, title, Add Instance button) is retinted by
+    applyPreviewColumnTheme(), called from the constructor and ConfigurationTab::
+    changeEvent so it follows light/dark theme switches without a restart. Each
+    SignalPreviewPanel retints itself via its own changeEvent.
+  - + Add Instance (onAddInstance): adds a child function block to the selected
+    host via addFbTo(); if more than one type is available a picker dialog is
+    shown, otherwise the sole type is added directly. Rebuilds the column after.
+  - ✕ remove (SignalPreviewPanel::removeRequested): confirms, then removeFbFrom()
+    on the host and rebuilds the column. Never removes the last instance (button
+    hidden, and re-checked in the handler).
+  - clearInstancePanels() stops each panel's readers and deletes it before a
+    rebuild; SignalPreviewPanel::setTitle()/setRemovable() drive the header.
+
+  Each SignalPreviewPanel:
+  - Input-signal selectors (top of the panel, function blocks only; no heading
+    label):
+      * Shown when the selected component is a function block (instance or child
+        FB) that exposes input ports; hidden for all other components.
+      * One row per input port: port name + a signal combo (ArrowComboBox).
+        Port names that require a signal but have none connected are shown in the
+        error color.
+      * Combo lists "— (not connected)" plus every connectable data signal in the
+        system (all connected devices, recursive, deduped by global id; domain/
+        time signals excluded). Item label = signal name qualified by its owning
+        channel/parent via a parent walk (e.g. "RefCh1 / AI"), so signals that
+        share a name across channels stay distinguishable; tooltip = full global
+        id. Item identity is the signal's index into the available list (not the
+        global id, which can be empty for some signals). The port's current
+        connection is preselected by matching the signal interface pointer; a
+        connection to a signal outside the list is shown as a "(current)" item.
+      * Selecting a signal calls IInputPort::connect(); "— (not connected)" calls
+        disconnect(). On change SignalPreviewPanel emits inputPortConnectionChanged,
+        and ConfigurationTab reloads the property editor + preview (deferred) so the
+        function block's newly produced output signals appear below. Connect errors
+        surface via a QMessageBox and the editor rebuilds to the real state.
+  - Live signal display for all output signals of the selected component.
+  - collectSignals() recurses channels, function blocks, sub-devices.
+  - Sample rate estimated from StreamReader domain descriptor (tick resolution).
+  - Per-signal display mode:
+      >= 20 Hz  → scrolling chart (0.5 s window, orange line, custom QPainter)
+      < 20 Hz   → large numeric QLabel (updated every ~33 ms)
+  - Chart painting: QPainter, dark #1A1A1A background.
+    Y-axis auto-scales with 10% margin and 1% floor of full-scale range.
+    Time axis fixed to [-0.5, 0] s.
+    Grid lines drawn. Signal name label shown.
+  - Multiple signals stacked vertically; paintEvent divides height equally.
+  - Y range updated incrementally: only rescans when an extreme falls off window.
+  - refreshRanges() re-reads val_range for active slots without rebuilding charts.
+  - stopAll() stops all reader threads and clears slots.
+  - Placeholder ("no signal selected") shown when no component is selected.
+  - Render timer at ~30 fps (33 ms).
+
+Data flow:
+  DevicesTab::devicesChanged
+    → ConfigurationTab::refreshTree()
+    → Tree selection → onTreeSelectionChanged()
+        ├─► PropertyEditor::load(component, forceReadonly)
+        │       └─► setPropertyValue → propertyWritten
+        │               └─► reload editor + rebuildPreviewColumn (deferred):
+        │                   a property change can add/remove input ports, output
+        │                   signals, or a host's child instances
+        └─► ConfigurationTab::rebuildPreviewColumn(component)
+                ├─► isInstanceHost? → one SignalPreviewPanel per child FB
+                │                     (+ Add Instance / ✕ remove)
+                └─► else            → single SignalPreviewPanel(component)
+                     each panel: setAvailableSignals(collectConnectableSignals())
+                                  showComponent(comp)
+                                    └─► buildInputPortsSection() [function blocks]
+                                            └─► IInputPort::connect/disconnect
+                                                    └─► inputPortConnectionChanged
+                                                            └─► onInputPortConnectionChanged()
+                                                                    └─► rebuildPreviewColumn()
+
+TAB 3 — LIVE VIEW
+-----------------
+- QSplitter (horizontal): channel tree (280 px default, stretch 0) | LivePlotsWidget (stretch 3).
+- Channel tree (QTreeWidget):
+    🖥 <DeviceName>  (bold, orange)
+      ├── 📶  <ChannelName>
+      └── ⚙  <FunctionBlock>
+            └── 📶  <OutputSignalName>
+  - Channels from getChannelsRecursive(); for native-streaming pseudo-devices falls
+    back to getSignals(Recursive(Visible())) if no channels exist.
+  - Function block output signals are also listed: each function block (recursive,
+    incl. nested FBs) appears as a ⚙ node with its getSignals() outputs as
+    selectable children; empty FB nodes (no signals, no nested FBs) are dropped.
+  - Items store ISignal* addRefAndReturn() in SIGNAL_ROLE (UserRole+100).
+  - Clicking a channel calls LivePlotsWidget::startReading(signal).
+  - Cross-tab sync: DevicesTab::selectionChanged → onExternalSelectionChanged()
+    matches by bare name and activates that item.
+  - restoreChannelSelection() re-selects last-selected channel after tree rebuild.
+  - m_blockExternalSync guard prevents selection sync loops.
+
+LivePlotsWidget — vertical splitter containing:
+  (top)    SignalPlotWidget — time-domain rolling chart
+  (bottom) FftPlotWidget   — FFT spectrum
+  - Owns one ReaderThread shared between both sub-plots.
+  - Render timer (~33 ms) drains ReaderThread, feeds time-domain and accumulates
+    FFT buffer (rolling, FFT_SIZE = 2048 samples).
+  - FFT computed when buffer has >= FFT_SIZE samples; oldest samples dropped.
+  - maxAmplitude passed to FftPlotWidget from signal's value range (full-scale).
+
+SignalPlotWidget:
+  - Custom QPainter rendering (WA_OpaquePaintEvent).
+  - Rolling window of SamplePoints (time + value), 1-second history (HISTORY_SECS).
+  - Binary-search eviction of old samples.
+  - Y range tracked incrementally; yDirty flag triggers full rescan when needed.
+  - Placeholder overlay when no signal is active.
+  - ~30 fps render timer.
+  - appendSamples() usable without a ReaderThread (fed by LivePlotsWidget).
+
+FftPlotWidget:
+  - Custom QPainter rendering. Displays one-sided magnitude spectrum in dBFS.
+  - 2048-point Cooley-Tukey radix-2 FFT (in-place, built-in — no FFTW).
+  - Blackman window applied before FFT.
+  - X-axis: 0 Hz to Nyquist (sampleRate/2), labeled in Hz or kHz.
+  - Y-axis: dBFS, default -100 to 0. Y range is user-adjustable: click top or
+    bottom Y label to open an inline QLineEdit editor; value persisted in QSettings.
+  - Mouse hover shows crosshair + frequency/amplitude tooltip overlay.
+  - maxAmplitude (channel full-scale) sets 0 dBFS reference.
+  - Placeholder "FFT — awaiting data" shown until first data arrives.
+
+ReaderThread:
+  - QThread subclass. Creates a daq::StreamReader on the given ISignal*.
+  - Reads samples in a loop (msleep between iterations to avoid busy-wait).
+  - tick resolution from domain signal descriptor (fallback 1e-9 s/tick).
+  - Samples stored as SamplePoint {double time (relative s), double value}.
+  - drainSamples() returns buffered samples under QMutex; UI thread calls this.
+  - stop() sets m_running = false; destructor calls stop() + wait(3000).
+
+
+THEME / STYLING
+---------------
+- All widgets use dark palette from Theme.h (applied globally in main.cpp).
+- Accent colour: #F97316 (orange) for selections, borders, headers.
+- Property Editor form: QFormLayout, label column fixed, field column stretches.
+- Button style (proc/func): background #2A2A2A, border 1px #F97316, text #C0C0C0;
+  result state: text #F97316, reverts after 1 second.
+- Combo/spinbox/lineedit read-only: background #2a2a2a, color #666666.
+- CollapsibleGroup toggle: full-width QPushButton, left-aligned, orange text, ▼/▶ indicator.
+- Context menus: background #242424, selected item orange, disabled items #888.
+- QSettings key prefix: "OpenDAQ" / "AIOpenDAQ_Demo".

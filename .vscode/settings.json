@@ -1,0 +1,12 @@
+{
+    "cmake.useCMakePresets": "always",
+    "cmake.debugConfig": {
+        "cwd": "${workspaceFolder}/build",
+        "environment": [
+            {
+                "name": "QT_QPA_PLATFORM_PLUGIN_PATH",
+                "value": "${workspaceFolder}/build/platforms"
+            }
+        ]
+    }
+}

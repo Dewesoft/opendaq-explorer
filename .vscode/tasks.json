@@ -1,0 +1,50 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build AIOpenDAQ_Demo",
+            "type": "shell",
+            "command": "powershell",
+            "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\build.ps1"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": true,
+                "panel": "shared",
+                "clear": true
+            },
+            "problemMatcher": {
+                "owner": "cpp",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.*)\\((\\d+)\\):\\s+(error|warning)\\s+(.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "severity": 3,
+                    "message": 4
+                }
+            }
+        },
+        {
+            "label": "Run AIOpenDAQ_Demo",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-Command",
+                "$env:QT_QPA_PLATFORM_PLUGIN_PATH = '${workspaceFolder}\\build\\platforms'; Set-Location '${workspaceFolder}\\build'; .\\OpenDAQExplorer.exe"
+            ],
+            "group": "test",
+            "dependsOn": "Build AIOpenDAQ_Demo",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            }
+        }
+    ]
+}
