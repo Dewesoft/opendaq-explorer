@@ -42,14 +42,36 @@ PREREQUISITES
       behalf — OFFERS to install what is missing and proceeds only after
       explicit confirmation. Nothing is downloaded or installed silently, and an
       existing installation is never replaced or upgraded unless asked.
-    * Acceptable ways to obtain them, none of them normative:
-        - Qt: the vendor's official distribution, a scriptable installer such as
-          aqtinstall, or a package manager such as vcpkg or conan.
-        - openDAQ: the vendor's official release packages, or built from source.
-      Any route that requires creating an account or entering credentials is the
-      user's own step and cannot be carried out on their behalf.
+    * Each dependency is obtained through whichever distribution channel the
+      builder's own licence for that dependency permits. This document neither
+      recommends nor endorses a particular channel. Any route that requires
+      creating an account or entering credentials is the user's own step and
+      cannot be carried out on their behalf.
     * Once installed, its location is handed to the build as described under
       BUILD AND RUN.
+
+
+THIRD-PARTY DEPENDENCIES
+------------------------
+- Qt and the openDAQ SDK are consumed as external dependencies. This project
+  vendors neither, redistributes neither, and contains no source or binaries
+  originating from either. Both are supplied by whoever builds (see
+  PREREQUISITES).
+- openDAQ is published under the Apache License 2.0, whose obligations amount
+  to retaining notices and attribution.
+- Qt is dual-licensed: commercially, or as open source, under which the modules
+  used here — Widgets and what it depends on — are LGPLv3. The open-source
+  route carries substantive obligations on anyone who DISTRIBUTES a built
+  binary, among them dynamic linking, leaving the end user able to relink
+  against their own Qt build, and supplying the corresponding source or a
+  written offer for it.
+- Those obligations attach to whoever builds and distributes the application.
+  They are not triggered by this specification, which contains no third-party
+  code. A recipient who builds from this document acquires Qt under their own
+  licence and is responsible for complying with it.
+- Nothing here grants any right to Qt or openDAQ, and this summary is not a
+  substitute for their licences: consult those, and the terms of any commercial
+  licence held, before distributing anything built from this specification.
 
 
 BUILD AND RUN
