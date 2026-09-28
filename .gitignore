@@ -1,37 +1,3 @@
-# Build output
-/build/
-/out/
-build*/
-
-# CMake
-CMakeCache.txt
-CMakeFiles/
-cmake_install.cmake
-
-# Qt / MOC generated
-*_autogen/
-moc_*.cpp
-qrc_*.cpp
-
-# MSVC / compiler artifacts
-*.obj
-*.exe
-*.dll
-*.pdb
-*.ilk
-*.exp
-*.lib
-*.i
-NUL.obj
-
-# Runtime output
-*_log.txt
-profile.csv
-
-# Local tooling
+build/
+.vscode/
 .claude/
-*.user
-
-# OS
-Thumbs.db
-Desktop.ini

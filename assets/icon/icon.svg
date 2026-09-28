@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title">
+  <title id="title">openDAQ Explorer</title>
+  <rect width="240" height="240" rx="54" fill="#0F1216"/>
+  <path d="M 148 144 L 192 188" fill="none" stroke="#FCDED4" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="106" cy="102" r="58" fill="#171B21"/>
+  <path d="M 62 104 H 74 L 86 72 L 104 136 L 116 96 L 126 104 H 148" fill="none" stroke="#F15D2E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="106" cy="102" r="58" fill="none" stroke="#FCDED4" stroke-width="13"/>
+</svg>

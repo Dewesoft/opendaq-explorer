@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<rect x="10" y="10" width="940" height="540" rx="6" fill="none" stroke="#8C8C8C" stroke-width="1.5"/>
+<rect x="10" y="10" width="940" height="40" rx="6" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="22" y="35" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Mode</text>
+<rect x="62" y="18" width="100" height="24" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="70" y="34.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Operation</text>
+<polygon points="146,28.0 154,28.0 150,33.0" fill="#8C8C8C"/>
+<rect x="170" y="18" width="50" height="24" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="195.0" y="34.5" font-size="13" fill="#8C8C8C" text-anchor="middle" font-weight="normal">Lock</text>
+<line x1="228" y1="16" x2="228" y2="44" stroke="rgba(140,140,140,0.35)" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="236" y="18" width="132" height="24" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="302.0" y="34.5" font-size="13" fill="#8C8C8C" text-anchor="middle" font-weight="normal">Add function block…</text>
+<rect x="376" y="18" width="146" height="24" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="449.0" y="34.5" font-size="13" fill="rgba(140,140,140,0.35)" text-anchor="middle" font-weight="normal">Remove function block</text>
+<rect x="530" y="18" width="56" height="24" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="558.0" y="34.5" font-size="13" fill="#8C8C8C" text-anchor="middle" font-weight="normal">Load…</text>
+<rect x="594" y="18" width="56" height="24" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="622.0" y="34.5" font-size="13" fill="#8C8C8C" text-anchor="middle" font-weight="normal">Save…</text>
+<line x1="658" y1="16" x2="658" y2="44" stroke="rgba(140,140,140,0.35)" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="666" y="18" width="60" height="24" rx="3" fill="rgba(76,195,138,0.15)" stroke="#4CC38A" stroke-width="1.5"/>
+<text x="696.0" y="34.5" font-size="13" fill="#4CC38A" text-anchor="middle" font-weight="normal">Active</text>
+<rect x="734" y="18" width="60" height="24" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="764.0" y="34.5" font-size="13" fill="#8C8C8C" text-anchor="middle" font-weight="normal">Info...</text>
+<rect x="802" y="18" width="86" height="24" rx="3" fill="rgba(76,195,138,0.15)" stroke="#4CC38A" stroke-width="1.5"/>
+<text x="845.0" y="34.5" font-size="13" fill="#4CC38A" text-anchor="middle" font-weight="normal">Status: Ok</text>
+<line x1="230" y1="50" x2="230" y2="550" stroke="#8C8C8C" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="560" y1="50" x2="560" y2="550" stroke="#8C8C8C" stroke-width="1.5" stroke-linecap="round"/>
+<text x="22" y="72" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="bold">Device tree</text>
+<text x="242" y="72" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="bold">Properties</text>
+<text x="572" y="72" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="bold">Instances &amp; Previews</text>
+<rect x="810" y="58" width="128" height="22" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="874.0" y="73.5" font-size="13" fill="#8C8C8C" text-anchor="middle" font-weight="normal">+ Add instance</text>
+<polygon points="22,93 30,93 26.0,99.4" fill="#F97316"/>
+<g transform="translate(34,88) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="13" width="38" height="22" rx="3"/><circle cx="14" cy="24" r="3.5"/><circle cx="24" cy="24" r="3.5"/><circle cx="34" cy="24" r="3.5"/></g>
+<text x="56" y="101" font-size="13" fill="#F97316" text-anchor="start" font-weight="bold">Reference device</text>
+<polygon points="38,117 46,117 42.0,123.4" fill="#F97316"/>
+<g transform="translate(50,112) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 H18 L22 18 H42 V40 H6 Z"/></g>
+<text x="72" y="125" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Channels</text>
+<circle cx="58" cy="144" r="4" fill="#4CC38A"/>
+<g transform="translate(66,136) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><line x1="24" y1="20" x2="24" y2="42"/><path d="M16 20 A8 8 0 0 1 32 20"/><path d="M10 20 A14 14 0 0 1 38 20"/></g>
+<text x="88" y="149" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">AI0</text>
+<rect x="12" y="157" width="216" height="22" rx="2" fill="rgba(249,115,22,0.18)" stroke="none" stroke-width="1.5"/>
+<circle cx="74" cy="168" r="4" fill="#4CC38A"/>
+<g transform="translate(82,160) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="22" height="22" rx="2"/><line x1="3" y1="24" x2="13" y2="24"/><line x1="35" y1="24" x2="45" y2="24"/><polyline points="40,20 45,24 40,28"/></g>
+<text x="104" y="173" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">IIR filter math</text>
+<circle cx="90" cy="192" r="4" fill="#6A6A6A"/>
+<g transform="translate(98,184) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="20" width="20" height="16" rx="2"/><line x1="19" y1="12" x2="19" y2="20"/><line x1="29" y1="12" x2="29" y2="20"/><line x1="24" y1="36" x2="24" y2="44"/></g>
+<text x="120" y="197" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Input</text>
+<circle cx="58" cy="216" r="4" fill="#4CC38A"/>
+<g transform="translate(66,208) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><line x1="24" y1="20" x2="24" y2="42"/><path d="M16 20 A8 8 0 0 1 32 20"/><path d="M10 20 A14 14 0 0 1 38 20"/></g>
+<text x="88" y="221" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">AI1</text>
+<polygon points="38,237 46,237 42.0,243.4" fill="#F97316"/>
+<g transform="translate(50,232) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 H18 L22 18 H42 V40 H6 Z"/></g>
+<text x="72" y="245" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Function blocks</text>
+<circle cx="58" cy="264" r="4" fill="#F97316"/>
+<g transform="translate(66,256) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="22" height="22" rx="2"/><line x1="3" y1="24" x2="13" y2="24"/><line x1="35" y1="24" x2="45" y2="24"/><polyline points="40,20 45,24 40,28"/></g>
+<text x="88" y="269" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Statistics 1</text>
+<circle cx="74" cy="288" r="4" fill="#6A6A6A"/>
+<g transform="translate(82,280) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="20" width="20" height="16" rx="2"/><line x1="19" y1="12" x2="19" y2="20"/><line x1="29" y1="12" x2="29" y2="20"/><line x1="24" y1="36" x2="24" y2="44"/></g>
+<text x="104" y="293" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Input</text>
+<polygon points="38,308 44.4,312.0 38,316" fill="#F97316"/>
+<g transform="translate(50,304) scale(0.3333333333333333)" fill="none" stroke="#8C8C8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="13" width="38" height="22" rx="3"/><circle cx="14" cy="24" r="3.5"/><circle cx="24" cy="24" r="3.5"/><circle cx="34" cy="24" r="3.5"/></g>
+<text x="72" y="317" font-size="13" fill="#F97316" text-anchor="start" font-weight="bold">Sub device</text>
+<text x="242" y="101" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Sample rate</text>
+<rect x="380" y="85" width="140" height="22" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="388" y="100.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">1000</text>
+<text x="526" y="100.5" font-size="13" fill="rgba(140,140,140,0.35)" text-anchor="start" font-weight="normal">Hz</text>
+<text x="242" y="129" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Range</text>
+<rect x="380" y="113" width="140" height="22" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="388" y="128.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">±10 V</text>
+<polygon points="504,122.0 512,122.0 508,127.0" fill="#8C8C8C"/>
+<rect x="240" y="141" width="310" height="22" rx="2" fill="rgba(140,140,140,0.10)" stroke="none" stroke-width="1.5"/>
+<polygon points="244,149 252,149 248.0,155.4" fill="#F97316"/>
+<text x="258" y="157" font-size="13" fill="#F97316" text-anchor="start" font-weight="normal">Filter</text>
+<text x="256" y="185" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Enabled</text>
+<rect x="380" y="173" width="14" height="14" rx="2" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<polyline points="383,180 386,183 391,177" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="256" y="213" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Cut-off</text>
+<rect x="380" y="197" width="140" height="22" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="388" y="212.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">100</text>
+<text x="526" y="212.5" font-size="13" fill="rgba(140,140,140,0.35)" text-anchor="start" font-weight="normal">Hz</text>
+<rect x="240" y="225" width="310" height="22" rx="2" fill="rgba(140,140,140,0.10)" stroke="none" stroke-width="1.5"/>
+<polygon points="244,232 250.4,236.0 244,240" fill="#F97316"/>
+<text x="258" y="241" font-size="13" fill="#F97316" text-anchor="start" font-weight="normal">Advanced</text>
+<text x="242" y="269" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Serial number</text>
+<rect x="380" y="253" width="140" height="22" rx="3" fill="rgba(140,140,140,0.18)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="388" y="268.5" font-size="13" fill="rgba(140,140,140,0.35)" text-anchor="start" font-weight="normal">0123-4567</text>
+<rect x="242" y="286" width="306" height="24" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="395.0" y="302.5" font-size="13" fill="#8C8C8C" text-anchor="middle" font-weight="normal">Reset statistics</text>
+<text x="242" y="330" font-size="11" fill="rgba(140,140,140,0.35)" text-anchor="start" font-weight="normal" font-style="italic">right-click a row: metadata menu</text>
+<text x="572" y="100" font-size="12" fill="rgba(140,140,140,0.35)" text-anchor="start" font-weight="normal">History</text>
+<rect x="622" y="86" width="62" height="20" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="630" y="100.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">0.5 s</text>
+<polygon points="668,94.0 676,94.0 672,99.0" fill="#8C8C8C"/>
+<rect x="572" y="114" width="360" height="206" rx="4" fill="none" stroke="#8C8C8C" stroke-width="1.5"/>
+<rect x="572" y="114" width="360" height="22" rx="4" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="580" y="129" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="bold">IIR filter 1</text>
+<line x1="916" y1="121" x2="924" y2="129" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/>
+<line x1="916" y1="129" x2="924" y2="121" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/>
+<text x="580" y="154" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Input</text>
+<rect x="622" y="141" width="300" height="20" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="630" y="155.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">RefCh1 / AI1</text>
+<polygon points="906,149.0 914,149.0 910,154.0" fill="#8C8C8C"/>
+<rect x="580" y="170" width="344" height="142" rx="2" fill="none" stroke="rgba(140,140,140,0.35)" stroke-width="1.5"/>
+<text x="586" y="183" font-size="11" fill="rgba(140,140,140,0.35)" text-anchor="start" font-weight="normal">Output   -0.05 s   1.234 V</text>
+<polyline points="584.0,246.0 586.8,233.4 589.6,221.6 592.4,211.5 595.2,203.8 598.0,198.9 600.8,197.3 603.6,198.9 606.4,203.8 609.2,211.5 612.0,221.6 614.8,233.4 617.6,246.0 620.4,258.6 623.2,270.4 626.0,280.5 628.8,288.2 631.6,293.1 634.4,294.7 637.2,293.1 640.0,288.2 642.8,280.5 645.6,270.4 648.4,258.6 651.2,246.0 654.0,233.4 656.8,221.6 659.6,211.5 662.4,203.8 665.2,198.9 668.0,197.3 670.8,198.9 673.6,203.8 676.4,211.5 679.2,221.6 682.0,233.4 684.8,246.0 687.6,258.6 690.4,270.4 693.2,280.5 696.0,288.2 698.8,293.1 701.6,294.7 704.4,293.1 707.2,288.2 710.0,280.5 712.8,270.4 715.6,258.6 718.4,246.0 721.2,233.4 724.0,221.6 726.8,211.5 729.6,203.8 732.4,198.9 735.2,197.3 738.0,198.9 740.8,203.8 743.6,211.5 746.4,221.6 749.2,233.4 752.0,246.0 754.8,258.6 757.6,270.4 760.4,280.5 763.2,288.2 766.0,293.1 768.8,294.7 771.6,293.1 774.4,288.2 777.2,280.5 780.0,270.4 782.8,258.6 785.6,246.0 788.4,233.4 791.2,221.6 794.0,211.5 796.8,203.8 799.6,198.9 802.4,197.3 805.2,198.9 808.0,203.8 810.8,211.5 813.6,221.6 816.4,233.4 819.2,246.0 822.0,258.6 824.8,270.4 827.6,280.5 830.4,288.2 833.2,293.1 836.0,294.7 838.8,293.1 841.6,288.2 844.4,280.5 847.2,270.4 850.0,258.6 852.8,246.0 855.6,233.4 858.4,221.6 861.2,211.5 864.0,203.8 866.8,198.9 869.6,197.3 872.4,198.9 875.2,203.8 878.0,211.5 880.8,221.6 883.6,233.4 886.4,246.0 889.2,258.6 892.0,270.4 894.8,280.5 897.6,288.2 900.4,293.1 903.2,294.7 906.0,293.1 908.8,288.2 911.6,280.5 914.4,270.4 917.2,258.6 920.0,246.0" fill="none" stroke="#F97316" stroke-width="1.5"/>
+<line x1="886.4000000000001" y1="174" x2="886.4000000000001" y2="308" stroke="#8C8C8C" stroke-width="1" stroke-linecap="round" stroke-dasharray="3,3"/>
+<rect x="572" y="328" width="360" height="138" rx="4" fill="none" stroke="#8C8C8C" stroke-width="1.5"/>
+<rect x="572" y="328" width="360" height="22" rx="4" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="580" y="343" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="bold">IIR filter 2</text>
+<line x1="916" y1="335" x2="924" y2="343" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/>
+<line x1="916" y1="343" x2="924" y2="335" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/>
+<text x="580" y="368" font-size="13" fill="#E04F4F" text-anchor="start" font-weight="normal">Input</text>
+<rect x="622" y="355" width="300" height="20" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="630" y="369.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">— (not connected)</text>
+<polygon points="906,363.0 914,363.0 910,368.0" fill="#8C8C8C"/>
+<rect x="580" y="384" width="344" height="74" rx="2" fill="none" stroke="rgba(140,140,140,0.35)" stroke-width="1.5"/>
+<text x="752.0" y="425.0" font-size="13" fill="rgba(140,140,140,0.35)" text-anchor="middle" font-weight="normal" font-style="italic">Waiting for samples…</text>
+<text x="572" y="500" font-size="11" fill="rgba(140,140,140,0.35)" text-anchor="start" font-weight="normal" font-style="italic">sections are resizable; the last remaining instance has no ✕</text>
+</svg>
