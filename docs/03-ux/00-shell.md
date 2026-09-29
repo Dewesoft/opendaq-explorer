@@ -61,7 +61,7 @@ Icons are drawn from primitives at the current row height, so nothing depends on
 
 ![Glyph sheet](../assets/glyphs.svg)
 
-The sheet above is the reference for shape. Each glyph is designed in a 48 by 48 box with 3-wide round-capped strokes. The sheet fixes shape, never size: a glyph is drawn in a box of 16 points at the reference scale and a status dot is 6 points across, both independent of the row height. Scaling a glyph to the row height instead leaves a status dot barely two points wide at the base text size, which no one can read. The sheet has no background and draws the node glyphs in a neutral grey so it reads on light and dark pages; in the application they always use the TextDim token.
+The sheet above is the reference for shape. Each glyph is designed in a 48 by 48 box with 3-wide round-capped strokes. The sheet fixes shape, never size. A size here is the width of the drawn mark at the reference scale, never a box the mark sits inside: a device state glyph is 10 points across, a node glyph 12 points and a status dot 6 points, all independent of the row height. Scaling a glyph to the row height instead leaves a status dot barely two points wide at the base text size, which no one can read, and deriving a size from the sheet's own design cell leaves it smaller still, since no glyph fills its cell. The sheet has no background and draws the node glyphs in a neutral grey so it reads on light and dark pages; in the application they always use the TextDim token.
 
 **REQ-SHELL-12** The glyph set is exactly the following, drawn from primitives to match the glyph sheet, and each meaning has one glyph everywhere it appears.
 
@@ -86,7 +86,7 @@ The sheet above is the reference for shape. Each glyph is designed in a 48 by 48
 
 **REQ-SHELL-14** Every size, padding, font size and stroke width is expressed at a 96 DPI reference and multiplied by the display's scale factor, determined at start-up and re-applied when the window moves to a display with a different factor. No layout value is a raw pixel count. A point in this specification is one device-independent pixel at that 96 DPI reference, never a typographic point: 14 points is 14 pixels on an unscaled display, not 18.7. Reading it the other way makes every size a third too large.
 
-**REQ-SHELL-15** The base text size is 14 points at the reference scale. Row height in lists and trees is the text height plus 4 points of padding.
+**REQ-SHELL-15** The base text size is 14 points at the reference scale, naming the font's em size rather than its cap height or the line height its ascent and descent produce. A toolkit whose own font size means something else is converted to it from the font's metrics, never approximated by a number that happens to look close. Row height in lists and trees is the rendered text height plus 4 points of padding, taken from the font rather than computed from the base size.
 
 ## Busy work
 

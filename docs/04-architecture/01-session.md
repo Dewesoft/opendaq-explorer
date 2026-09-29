@@ -6,7 +6,7 @@ The session owns the one openDAQ instance and the registry of devices the applic
 
 ## Instance
 
-**REQ-SESS-01** One instance is created at start-up before any view exists and lives until shutdown. Modules are searched, in order: a `modules` directory beside the executable, the directory named by the `OPENDAQ_MODULES_PATH` environment variable when set, then the SDK's own default.
+**REQ-SESS-01** One instance is created at start-up before any view exists and lives until shutdown. Modules are searched at the directory named by the `OPENDAQ_MODULES_PATH` environment variable when it is set, and otherwise wherever the SDK looks by default, which already covers the executable's own folder and the directories beneath it. Naming that folder as an earlier entry of its own only loads every module a second time.
 
 ## Device registry
 

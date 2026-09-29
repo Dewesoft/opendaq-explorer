@@ -40,8 +40,8 @@ Everything the application remembers between runs, in one table, with the rule f
 
 **REQ-PERSIST-05** A setting is written when the user action that changes it completes, never during a rebuild, and never on a timer. Values that change continuously, such as a drag, are written when the gesture ends, or, where the toolkit reports no end of gesture, shortly after the last change.
 
-**REQ-PERSIST-06** Expansion, group and instance-section entries whose device is neither in the connected list nor connected are pruned on write. An instance-section entry is also dropped when its host no longer has the number of sections the entry holds, since the fractions no longer describe anything.
+**REQ-PERSIST-06** Expansion entries whose device is neither in the connected list nor connected are pruned on write: their keys open with the connection string, so the device is known from the key alone. Group and instance-section entries are keyed by global id, which names no device that is not connected, so they are not pruned and may accumulate. An instance-section entry is still dropped when its host no longer has the number of sections the entry holds, since the fractions no longer describe anything.
 
 ## Reading
 
-**REQ-PERSIST-07** A missing key yields the default from the UX pages. An unknown key is ignored and preserved. A key whose value does not parse yields the default. A file that cannot be read at all is renamed aside with a `.corrupt` suffix and the application starts with defaults, reporting this once through the error dialog.
+**REQ-PERSIST-07** A missing key yields the default from the UX pages. An unknown key is ignored and preserved. A key whose value does not parse yields the default. A file that cannot be read at all, meaning the open fails or the file is not empty and no line in it parses as a key and a value, is renamed aside with a `.corrupt` suffix and the application starts with defaults, reporting this once through the error dialog.

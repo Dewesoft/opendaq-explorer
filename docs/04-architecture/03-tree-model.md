@@ -22,7 +22,7 @@ Connection strings contain slashes and colons, so neither is a safe separator; a
 
 **REQ-TREE-05** Expansion state is a map from path key to expanded or collapsed, one map per tree, owned by the application and persisted. Each node is drawn with its state taken from the map, and the map is updated from the node's reported state after drawing. Nodes absent from the map use the default in the UX pages.
 
-**REQ-TREE-06** Writes to the store are suppressed while a rebuild is applying saved state, so a rebuild can never overwrite the map with defaults.
+**REQ-TREE-06** Applying saved state never writes it back: only the user's own expand or collapse changes the store, so restoring a tree cannot overwrite the map with the defaults it is part-way through replacing. A stack that draws its rows afresh each frame satisfies this by construction, having no apply pass to guard.
 
 **REQ-TREE-07** Entries whose root connection string is neither in the persisted device list nor currently connected are pruned when the store is written, so the map does not grow with every device ever seen.
 

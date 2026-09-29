@@ -6,7 +6,7 @@ Streaming turns a signal into what the chart component draws: a rolling window o
 
 ## Reader
 
-**REQ-STRM-01** A reader is one thread that creates the SDK stream reader for its signal on that thread and loops: read what is available in bounded chunks, wait briefly when nothing is available, append the converted samples to its buffer under a lock, check its stop flag. It makes no SDK call other than reading.
+**REQ-STRM-01** A reader is one thread that creates the SDK stream reader for its signal on that thread and loops: read a bounded chunk with a short timeout of its own, append the converted samples to its buffer under a lock, check its stop flag. It makes no SDK call other than reading. That read is unconditional and is never gated on a count of available samples: a signal's descriptor arrives as an event at the head of the reader's queue, availability is counted only as far as that event, and nothing but a read consumes it, so a loop that waits for a non-zero count waits for ever and the chart never draws a sample.
 
 **REQ-STRM-02** The buffer is bounded; when full, the oldest samples are dropped. The interface thread drains the buffer under the lock once per frame, taking everything it holds.
 

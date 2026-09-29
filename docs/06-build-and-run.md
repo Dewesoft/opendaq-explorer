@@ -26,7 +26,7 @@ What must be true of any implementation's build, regardless of stack. The stack 
 
 **REQ-BUILD-08** Where a dependency ships separate builds per configuration, the deployment step selects the one matching the configuration being built rather than guessing. A mismatch must fail at build time, not at start-up. A stack whose dependencies have no per-configuration builds has nothing to do here.
 
-**REQ-BUILD-09** Modules are found in the order given in the session page: beside the executable, then the environment variable, then the SDK default.
+**REQ-BUILD-09** Modules are found in the order given in the session page: the environment variable when it is set, otherwise the SDK's own default.
 
 ## Repository hygiene
 

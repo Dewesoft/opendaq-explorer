@@ -92,6 +92,6 @@
     <text x="300" y="338">Warning</text>
     <text x="420" y="338">Error</text>
   </g>
-  <text x="516" y="300" class="note">Status dots: radius 5, no stroke,</text>
+  <text x="516" y="300" class="note">Status dots: a filled circle, no stroke,</text>
   <text x="516" y="316" class="note">drawn left of the node glyph.</text>
 </svg>

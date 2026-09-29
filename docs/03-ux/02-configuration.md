@@ -10,7 +10,7 @@ The Configuration tab is the workbench. It shows every connected device as a tre
 
 **REQ-CFG-01** The tab is a toolbar over three columns separated by two splitters. The default column ratio is 1:2:2 and the positions persist.
 
-**REQ-CFG-02** The toolbar has three groups, separated by vertical Separator lines, wrapping to a second row when the window is too narrow for one. The first two act on the device that owns the selected node, or on the node itself when a device is selected: first the device's state, the operation mode combo and the Lock toggle; then the actions that change or persist the device tree, Add function block, Remove function block, Load and Save. The third acts on the selected component: the Active toggle, Info and Status. The first group is what stays usable on a locked device, which is why it stands apart from the rest.
+**REQ-CFG-02** The toolbar has three groups, separated by vertical Separator lines, wrapping to a second row when the window is too narrow for one. The first two act on the device that owns the selected node, or on the node itself when a device is selected: first the operation mode combo and the Lock toggle; then the actions that change or persist the device tree, Add function block, Remove function block, Load and Save. The third acts on the selected component: the Active toggle, Info and Status. The first group is what stays usable on a locked device, which is why it stands apart from the rest.
 
 ## Toolbar
 
@@ -24,7 +24,7 @@ The Configuration tab is the workbench. It shows every connected device as a tre
 
 **REQ-CFG-07** "Remove function block" is enabled only when the selected node is a function block that is not a channel. It asks for confirmation naming the block, then removes it from its parent on the worker. The selection moves to the parent.
 
-**REQ-CFG-08** "Load…" opens the platform's file-open dialog filtered to the configuration file extension, reads the file, and applies it to the device on the worker under the blocking busy dialog. "Save…" opens the file-save dialog and writes the device's configuration text. A failure of either opens the error dialog. The dialogs open without stalling rendering.
+**REQ-CFG-08** "Load…" opens the platform's file-open dialog filtered to `.json`, the SDK rendering a device's configuration as JSON text and defining no file format of its own, reads the file, and applies it to the device on the worker under the blocking busy dialog. "Save…" opens the file-save dialog and writes the device's configuration text. A failure of either opens the error dialog. The dialogs open without stalling rendering.
 
 **REQ-CFG-09** The Active toggle reads "Active" in the Ok pair when the component is active and "Inactive" in the normal button style otherwise. Clicking writes the new state on the worker. The tree dot and the previews follow on the next refresh.
 

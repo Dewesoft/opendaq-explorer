@@ -29,7 +29,7 @@ flowchart LR
 
 ## Trigger 1: refresh
 
-**REQ-EVT-04** The refresh flag is set by: any instance-wide core event whose name is not "PropertyValueChanged" or "PropertyObjectUpdateEnd"; the completion of any command on the worker, successful or not; and any change of the device registry version. Nothing else sets it. In particular a selection change is not a trigger: it changes what is shown, not the object graph, so it loads the newly selected component's properties, rebuilds the instances column, reconciles the readers and moves the other tabs' selection, all from the model already held.
+**REQ-EVT-04** The refresh flag is set by: any instance-wide core event whose name is not "PropertyValueChanged" or "PropertyObjectUpdateEnd"; the completion of any command on the worker, successful or not; and any change of the device registry version. Nothing else sets it. In particular a selection change is not a trigger: it changes what is shown, not the object graph, so it loads the newly selected component's properties, rebuilds the instances column, reconciles the readers and moves the other tabs' selection, all from the model already held. Those four steps are an operation in their own right, sharing four of the refresh's six and running where the refresh does not. An implementation that never builds one shows an empty property form and a dead chart on every selection.
 
 **REQ-EVT-05** The application subscribes exactly once, at start-up, to the instance-wide core event from the context, and keeps that subscription for its lifetime.
 

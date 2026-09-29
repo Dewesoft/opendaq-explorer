@@ -91,7 +91,7 @@ stateDiagram-v2
 
 **REQ-DEV-25** A device whose configuration status becomes "Unrecoverable", or whose automatic connection attempt fails, is shown as Unreachable and scheduled for a retry. Retries back off on the schedule defined in the session page, and each is a full connect attempt. The row counts down to the next attempt. Retrying stops on success or when the user clicks Disconnect, which returns the row to Disconnected.
 
-**REQ-DEV-26** An Unreachable row's button reads Disconnect, so a device can always be stopped from retrying; a row is never left retrying with no way out. Clicking that row's state glyph retries immediately and resets the backoff to its first interval. The countdown is information, not a control.
+**REQ-DEV-26** An Unreachable row's button reads Disconnect, so a device can always be stopped from retrying; a row is never left retrying with no way out. Clicking that row's state glyph retries immediately and resets the backoff to its first interval. That click is an automatic attempt and not a manual one: should it fail, the row stays Unreachable on a fresh schedule and no error dialog opens. The countdown is information, not a control.
 
 **REQ-DEV-27** A streaming status of "Removed" is not a device-level loss and does not change the row state. It concerns a single streaming source, and the signals it carried show their own placeholder in the charts.
 

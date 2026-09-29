@@ -2,7 +2,7 @@
 
 A walkthrough that exercises every requirement in this specification against the devices the SDK ships, with no hardware attached. It is the acceptance test for an implementation and the script for a demonstration. Each step names the requirements it checks; a step passes when what is described is what happens.
 
-The steps come in three tiers. **Static** steps read the tree and need no build. **Headless** steps run the application from a seeded settings file and need no interaction, so a script or an assistant can run them. **Interactive** steps need a person, or an assistant that can capture the screen, at the window. Run the tiers in order: a static failure is cheaper to find than the same fault at the window.
+The steps come in three tiers. **Static** steps read the tree and need no build. **Headless** steps run the application from a seeded settings file and need no interaction, so a script or an assistant can run them. **Interactive** steps drive the running application and read the result from a capture of the window's own pixels, never of the screen. Input reaches the application through the same layer its own input arrives on, never by calling a handler directly: a pointer never moved over a plot, or a field never focused, leaves the paths the user exercises untested. Whether that layer can be driven without taking over the machine's pointer is a property of the stack, and each guide says which it is. Run the tiers in order: a static failure is cheaper to find than the same fault at the window.
 
 Every requirement id defined in this specification is checked by at least one step below. That is a machine-checkable property, and checking it is the last step.
 
@@ -88,7 +88,7 @@ Confirm the application wrote nothing else anywhere: no log, trace or profile fi
 
 Seed a key with a value that does not parse, an unknown key, and then a file that cannot be read at all. In order: the bad value yields the default, the unknown key is ignored and preserved across the next write, and the unreadable file is renamed aside with a `.corrupt` suffix with defaults loaded and one report through the error dialog. Confirm the write is atomic, by inspection of the write path if the stack's facility does not guarantee it.
 
-Seed expansion, group and instance-section entries for a device that is neither connected nor in the persisted list, launch, and confirm they are pruned on the next write. Seed an instance-section entry holding more fractions than its host has sections: it is dropped too.
+Seed expansion, group and instance-section entries for a device that is neither connected nor in the persisted list, launch, and confirm on the next write that the expansion entries are gone while the group and instance-section entries survive, those two being keyed by a global id that names no device the application can resolve. Seed an instance-section entry holding more fractions than its host has sections: it is dropped too, which needs no device to decide.
 
 Checks REQ-PERSIST-01, REQ-PERSIST-02, REQ-PERSIST-03, REQ-PERSIST-04, REQ-PERSIST-06, REQ-PERSIST-07, REQ-ARCH-15, REQ-TREE-04, REQ-TREE-07.
 
@@ -98,7 +98,7 @@ Checks REQ-PERSIST-01, REQ-PERSIST-02, REQ-PERSIST-03, REQ-PERSIST-04, REQ-PERSI
 
 ## V-01 First launch
 
-Start the application with an empty settings store. The window opens on the Devices tab showing the centred text "Scanning for devices…" and no glyph, then lists the devices discovery found on this machine, including the simulator and both reference devices. Rescan and Add device are enabled. The theme is Dark. Checks REQ-SHELL-01, REQ-SHELL-02, REQ-SHELL-07, REQ-DEV-09, REQ-DEV-10, REQ-DEV-01.
+Start the application with an empty settings store and capture the first frame it draws: the Devices tab shows the centred text "Scanning for devices…" and no glyph. Discovery of local devices can finish in well under a second, so a capture taken after a fixed delay will miss the overlay entirely; the check is on the first frame, not on a timer. The list then fills with the devices discovery found on this machine, including the simulator and both reference devices. Rescan and Add device are enabled. The theme is Dark. Checks REQ-SHELL-01, REQ-SHELL-02, REQ-SHELL-07, REQ-DEV-09, REQ-DEV-10, REQ-DEV-01.
 
 ## V-02 Connect, disconnect and rescan
 
@@ -184,7 +184,7 @@ The time chart fills with a sine. Its axis shows absolute time with two fixed en
 
 Set History to 20 s. Once the window fills, the trace is drawn from a decimated series and the cursor snaps to the nearer of a column's minimum and maximum; no per-sample markers appear on this synchronous channel at any history length. Checks REQ-CHART-09, REQ-CHART-10, REQ-STRM-13.
 
-The spectrum shows "Collecting samples…" with progress, then a spectrum with the peak marker at the channel's Frequency and a level near 0 dBFS for a full-scale amplitude. The frequency axis runs from 0 to Nyquist and the level axis is fixed to the range set. Hover both charts: the cursor snaps and the readouts show time and value, frequency and level, with units, and nothing drawn leaves the plot area. Set the range to -60 and 0; a lower limit at or above the upper one is rejected with an inline message; Reset restores -100 and 0. Set Lines to 256: the spectrum recomputes with visibly coarser bins, the previous spectrum stays on screen until it does, and the peak stays at the channel's Frequency. Type 300 into Lines: the field shows 256. Checks REQ-LIVE-08, REQ-LIVE-09, REQ-LIVE-10, REQ-CHART-04, REQ-CHART-06, REQ-CHART-12, REQ-CHART-13, REQ-CHART-14, REQ-CHART-15, REQ-CHART-19, REQ-STRM-14, REQ-STRM-15.
+The spectrum shows "Collecting samples…" with progress, then a spectrum with the peak marker at the channel's Frequency and a level near 0 dBFS for a full-scale amplitude. The frequency axis runs from 0 to Nyquist and the level axis is fixed to the range set. Hover both charts: the cursor snaps and the readouts show time and value, frequency and level, with units, and nothing drawn leaves the plot area. Set the range to -60 and 0; a lower limit at or above the upper one is rejected with an inline message; Reset restores -100 and 0. Set Lines to 256: the spectrum recomputes with visibly coarser bins, the previous spectrum stays on screen until it does, and the peak stays at the channel's Frequency. Type 300 into Lines: the field shows 256. Both axes label round values, never the data's own ends, and the range fields read back exactly as typed. Checks REQ-LIVE-08, REQ-LIVE-09, REQ-LIVE-10, REQ-CHART-04, REQ-CHART-06, REQ-CHART-12, REQ-CHART-13, REQ-CHART-14, REQ-CHART-15, REQ-CHART-19, REQ-CHART-21, REQ-STRM-14, REQ-STRM-15.
 
 Switch to the Configuration tab and back: the charts show current data immediately, because a hidden tab keeps its models and its readers running. Checks REQ-SHELL-05.
 

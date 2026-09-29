@@ -42,7 +42,7 @@ The wireframes on the Configuration and Live View pages show the intended propor
 
 **REQ-CHART-13** The frequency axis runs from 0 to the Nyquist frequency, labelled in the readout's unit. The level axis is fixed to the range the user set, in dBFS.
 
-**REQ-CHART-14** A peak marker is always shown at the bin with the highest level, with a label in Accent reading its frequency and level in the readout formats. The label never covers the readout and never leaves the plot area. Only the spectrum the application computes itself has a peak marker; it does not depend on hovering.
+**REQ-CHART-14** A peak marker is always shown at the bin with the highest level, with a label in Accent reading its frequency and level in the readout formats but at three significant figures, the label being a glanceable annotation rather than a measurement, where the readout's six digits crowd the plot. The label never covers the readout and never leaves the plot area. Only the spectrum the application computes itself has a peak marker; it does not depend on hovering.
 
 **REQ-CHART-15** The spectrum is recomputed on a fixed hop defined in the streaming page, not on every frame that delivers samples.
 
@@ -59,5 +59,7 @@ The wireframes on the Configuration and Live View pages show the intended propor
 ## Placeholders
 
 **REQ-CHART-19** A chart that has no signal shows "Select a signal" centred in TextDisabled. A chart whose signal has produced nothing yet shows "Waiting for samples…". A spectrum that has not yet collected a full window shows "Collecting samples… N of M". A chart whose reader failed shows "Cannot read signal" with the reason in a tooltip. A spectrum slot holding a signal shown in array or value mode shows "No spectrum for this signal", since neither kind has one. Placeholders draw on the same frame and background as a live chart so the layout does not shift when data arrives.
+
+**REQ-CHART-21** Axis tick values are round numbers, a power of ten times one, two or five, chosen within the span the axis computed; an axis never labels its own ends divided into equal parts, which yields values like 5.8 and 2.9 that read as unfinished. A numeric field shows a value with no more precision than it was given, so a range entered as -100 reads back as -100 rather than -100.0.
 
 **REQ-CHART-20** When the signal's device is Reconnecting the chart keeps its last content and draws "Connection lost, reconnecting…" centred over it in TextDim on a Panel band. The content resumes updating when the connection is restored.
