@@ -1,0 +1,42 @@
+# openDAQ Explorer
+
+A specification for a cross-platform desktop application that finds openDAQ devices, configures them, and charts their signals live.
+
+The application has three tabs. **Devices** discovers devices on the network, connects to them, and keeps them connected across a lost link. **Configuration** shows a connected device's component tree and edits its properties, with a live preview of any signal beside them. **Live View** charts a chosen signal as a time series, a spectrum, an array or a single value, following whatever the signal's descriptor says it is rather than anything the user has to pick.
+
+There is no implementation in this repository, and that is the point. The documents here are meant to be complete enough to build the application from without asking a question.
+
+## Building from this
+
+Read [`docs/`](docs/README.md) in the order its README gives. The UX pages come first, but the architecture pages decide most of what matters, so finish the reading before writing any code.
+
+Then read the guide for your stack in [`guides/`](guides/). A guide covers only what the specification deliberately leaves to the stack, and never restates behaviour. Where a guide and the specification disagree, the specification wins.
+
+If you are an agent, [`AGENTS.md`](AGENTS.md) has the operating rules: how to look up SDK identifiers, what may be committed, and what to do when the documents fall short.
+
+## What is here
+
+| | |
+|---|---|
+| [`docs/`](docs/README.md) | The specification: overview, glossary, the UX pages, the architecture pages, the validation walkthrough and the build rules |
+| [`docs/figures/`](docs/figures/) | Wireframes and the glyph sheet. The pages treat these as the reference wherever they say "visibly", "small" or "does not overlap" |
+| [`guides/`](guides/) | Per-stack notes — currently C++ with Dear ImGui, and Python with wxPython |
+| [`assets/`](assets/) | The font and application icon that a built application ships, with their licences |
+
+Every requirement carries an identifier of the form `REQ-<AREA>-<nn>` and states only the rule. The prose around it explains why the rule exists and is not itself a requirement.
+
+## How this is tested
+
+The walkthrough in [`docs/05-validation.md`](docs/05-validation.md) comes in three tiers: static checks that read the tree and need no build, headless checks that run the application from a seeded settings file, and interactive checks at the window.
+
+Its last step is a coverage check. It extracts the requirement identifiers from the specification and from the walkthrough and diffs the two lists, so a requirement cannot be added without being validated, and a validation step cannot cite a requirement that does not exist. That check is what keeps the two documents honest as they change.
+
+The specification has been handed to an agent with no access to any existing implementation, once for each stack. Both builds produced a working application. Whatever those builds could not settle from the documents alone became the corrections in this repository's history — which is the useful part, and the reason the exercise is worth repeating whenever the specification moves.
+
+## Licence
+
+This repository is under the [Apache License 2.0](LICENSE), the same licence as openDAQ itself. [`NOTICE`](NOTICE) carries the attributions that licence requires.
+
+Roboto Medium, in [`assets/fonts/`](assets/fonts/), is third-party work redistributed here under that same licence, with its own copyright notice and licence text beside it. The application icon in [`assets/icon/`](assets/icon/) keeps the SVG files as its masters; the raster sizes and the multi-size `.ico` are generated from them and regenerated together.
+
+Beyond that font, this repository vendors nothing. Building the application means obtaining the openDAQ SDK and the chosen stack's dependencies under their own terms, which nothing here grants any right to.
