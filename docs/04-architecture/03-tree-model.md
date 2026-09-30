@@ -14,7 +14,7 @@ Both trees are drawn from one plain model built by the refresh. This page define
 
 ## Path key
 
-**REQ-TREE-04** A node's path key is the sequence of its ancestors' segment keys and its own, joined by a separator character that cannot occur in a name or a connection string, where a segment key is the type tag and the bare name. When two siblings would produce the same segment key, the second and later ones append an ordinal. The root segment of a device is its connection string. The displayed label is never part of the key, because it carries decoration that differs between builds.
+**REQ-TREE-04** A node's path key is the sequence of its ancestors' segment keys and its own, joined by a separator character that cannot occur in a name or a connection string, where a segment key is the type tag and the bare name. When two siblings would produce the same segment key, the second and later ones append an ordinal: a character that cannot occur in a name, followed by the one-based position among the colliding siblings. Any form does, so long as it cannot be produced by a name that merely looks like one. The root segment of a device is its connection string. The displayed label is never part of the key, because it carries decoration that differs between builds.
 
 Connection strings contain slashes and colons, so neither is a safe separator; a control character such as the unit separator is.
 

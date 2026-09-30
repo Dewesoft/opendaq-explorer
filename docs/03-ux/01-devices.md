@@ -6,7 +6,7 @@ The Devices tab is where the user finds devices and connects to them. Everything
 
 ## Layout
 
-![Devices tab wireframe](../assets/wire-devices.svg)
+![Devices tab wireframe](../figures/wire-devices.svg)
 
 **REQ-DEV-01** The tab is a toolbar over a list. The toolbar holds, left to right, a Rescan button, an "Add device…" button, and a right-aligned summary reading "N devices, M connected". The list fills the rest of the tab and scrolls.
 
@@ -20,7 +20,7 @@ The Devices tab is where the user finds devices and connects to them. Everything
 
 **REQ-DEV-05** Rows are keyed by connection string. Two rows never share one. A device that is both persisted and discovered is one row.
 
-**REQ-DEV-06** Rows appear in this order: devices from the persisted list in their persisted order, then every other device sorted by name. A row keeps its position while its state changes, so nothing jumps under the pointer.
+**REQ-DEV-06** Rows appear in this order: devices from the persisted list in their persisted order, then every other device sorted by name. A row keeps its position while its state changes, so nothing jumps under the pointer. A device the user connects joins the end of the persisted section at that moment, leaving the sorted one: that is the only move a row ever makes, and it follows the user's own action rather than happening under the pointer.
 
 ## Start-up
 

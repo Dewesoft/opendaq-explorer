@@ -6,7 +6,7 @@ The shell is the window that holds the three tabs and everything the tabs share:
 
 ## Window and tabs
 
-![Shell wireframe](../assets/wire-shell.svg)
+![Shell wireframe](../figures/wire-shell.svg)
 
 **REQ-SHELL-01** The application has one main window titled "openDAQ Explorer" with a tab strip across the top holding exactly three tabs, in this order: Devices, Configuration, Live View.
 
@@ -59,7 +59,7 @@ The theme is a table of named tokens with a dark and a light value each. Every c
 
 Icons are drawn from primitives at the current row height, so nothing depends on a glyph existing in a font and colours are exact. One drawing routine per glyph, used by every list, tree and toolbar.
 
-![Glyph sheet](../assets/glyphs.svg)
+![Glyph sheet](../figures/glyphs.svg)
 
 The sheet above is the reference for shape. Each glyph is designed in a 48 by 48 box with 3-wide round-capped strokes. The sheet fixes shape, never size. A size here is the width of the drawn mark at the reference scale, never a box the mark sits inside: a device state glyph is 10 points across, a node glyph 12 points and a status dot 6 points, all independent of the row height. Scaling a glyph to the row height instead leaves a status dot barely two points wide at the base text size, which no one can read, and deriving a size from the sheet's own design cell leaves it smaller still, since no glyph fills its cell. The sheet has no background and draws the node glyphs in a neutral grey so it reads on light and dark pages; in the application they always use the TextDim token.
 
@@ -86,7 +86,7 @@ The sheet above is the reference for shape. Each glyph is designed in a 48 by 48
 
 **REQ-SHELL-14** Every size, padding, font size and stroke width is expressed at a 96 DPI reference and multiplied by the display's scale factor, determined at start-up and re-applied when the window moves to a display with a different factor. No layout value is a raw pixel count. A point in this specification is one device-independent pixel at that 96 DPI reference, never a typographic point: 14 points is 14 pixels on an unscaled display, not 18.7. Reading it the other way makes every size a third too large.
 
-**REQ-SHELL-15** The base text size is 14 points at the reference scale, naming the font's em size rather than its cap height or the line height its ascent and descent produce. A toolkit whose own font size means something else is converted to it from the font's metrics, never approximated by a number that happens to look close. Row height in lists and trees is the rendered text height plus 4 points of padding, taken from the font rather than computed from the base size.
+**REQ-SHELL-15** The base text size is 14 points at the reference scale, naming the font's em size rather than its cap height or the line height its ascent and descent produce. A toolkit whose own font size means something else is converted to it from the font's metrics, never approximated by a number that happens to look close. Row height in lists and trees is the rendered text height plus 4 points of padding, taken from the font rather than computed from the base size. A row carrying a control is instead as tall as that control needs plus the same padding: the text rule is a floor and not a ceiling, and a button squeezed into a row measured for bare text reads as pinched.
 
 ## Busy work
 
@@ -98,7 +98,7 @@ Anything that can wait on a device runs off the interface thread. The user sees 
 
 **REQ-SHELL-18** A result produced by background work, or a change reported by a core event, is visible within 100 milliseconds of arriving, or, when a command is executing on the worker, within 100 milliseconds of that command completing. An idle application does not poll for it. Charts keep drawing throughout, because they draw from the sample buffers and make no SDK call.
 
-**REQ-SHELL-19** While no chart is drawing samples and no input arrives, the application does no work of its own: no timer of its own runs, no thread of its own is awake, and nothing polls. Processor time the SDK spends on its own acquisition threads for a connected device is outside this rule and cannot be avoided. While any chart is receiving samples the application renders continuously.
+**REQ-SHELL-19** While no chart is drawing samples and no input arrives, the application does no work of its own: no timer of its own runs, no thread of its own is awake, and nothing polls. A device waiting on a scheduled retry is the one exception: its countdown is work the user asked for by leaving the row retrying, and the wake-ups it needs stop when the row does. Processor time the SDK spends on its own acquisition threads for a connected device is outside this rule and cannot be avoided. While any chart is receiving samples the application renders continuously.
 
 ## Errors
 

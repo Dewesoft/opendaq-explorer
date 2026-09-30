@@ -6,7 +6,7 @@ The Configuration tab is the workbench. It shows every connected device as a tre
 
 ## Layout
 
-![Configuration tab wireframe](../assets/wire-configuration.svg)
+![Configuration tab wireframe](../figures/wire-configuration.svg)
 
 **REQ-CFG-01** The tab is a toolbar over three columns separated by two splitters. The default column ratio is 1:2:2 and the positions persist.
 
@@ -20,7 +20,7 @@ The Configuration tab is the workbench. It shows every connected device as a tre
 
 **REQ-CFG-05** The Lock toggle reads "Lock" when the device is unlocked and "Unlock", drawn in the Warn pair, when it is locked. It writes the lock state on the worker. The property editor header and the tree reflect the lock as described below.
 
-**REQ-CFG-06** "Add function block…" opens a modal listing the available function block types by their human-readable names, with a description tooltip on each. Accept adds the chosen type on the worker. The target is the selected node when it is an instance host, otherwise the device that owns the selected node. The button is disabled only when neither offers any type.
+**REQ-CFG-06** "Add function block…" opens a modal listing the available function block types by their human-readable names, with a description tooltip on each. Accept adds the chosen type on the worker. The target is the selected node when it is an instance host in the sense the instances page gives, which excludes a channel however the SDK classifies it, and otherwise the device that owns the selected node. The button is disabled only when neither offers any type.
 
 **REQ-CFG-07** "Remove function block" is enabled only when the selected node is a function block that is not a channel. It asks for confirmation naming the block, then removes it from its parent on the worker. The selection moves to the parent.
 
@@ -116,7 +116,7 @@ The third column depends on what is selected. For an instance host it manages th
 
 **REQ-PREV-02** For an instance host the body is a vertical stack of one section per child instance, in the device's order, separated by splitters so the user can resize them. Their positions persist per instance host and are restored when that host is selected again. Each section has a title bar with the instance name and, when more than one instance exists, a remove button "✕" at its right end. The last remaining instance has no remove button.
 
-**REQ-PREV-03** When an instance host with no instances is selected, one instance is created automatically so the host produces data immediately: the first available function block type is added on the worker, and its first input port is connected to the first value signal of the device that owns the host, in tree order. This happens once per selection and not again after the user removes that instance, never on a view-only or locked device, and a failure is shown as a message at the top of the column rather than retried.
+**REQ-PREV-03** When an instance host with no instances is selected, one instance is created automatically so the host produces data immediately: the first available function block type by human-readable name, the SDK reporting the types unordered and the choice needing to be the same on every run, is added on the worker, and its first input port is connected to the first value signal of the device that owns the host, in tree order. This happens once per selection and not again after the user removes that instance, never on a view-only or locked device, and a failure is shown as a message at the top of the column rather than retried.
 
 **REQ-PREV-04** "+ Add instance" adds a child of the sole available type directly, or opens the type picker when several exist, on the worker with the button busy. "✕" asks for confirmation naming the instance, then removes it on the worker.
 

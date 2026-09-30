@@ -44,4 +44,4 @@ Everything the application remembers between runs, in one table, with the rule f
 
 ## Reading
 
-**REQ-PERSIST-07** A missing key yields the default from the UX pages. An unknown key is ignored and preserved. A key whose value does not parse yields the default. A file that cannot be read at all, meaning the open fails or the file is not empty and no line in it parses as a key and a value, is renamed aside with a `.corrupt` suffix and the application starts with defaults, reporting this once through the error dialog.
+**REQ-PERSIST-07** A missing key yields the default from the UX pages. An unknown key is ignored and preserved. A key whose value does not parse yields the default. A file that cannot be read at all, meaning the open fails or the settings facility rejects the contents whole rather than one entry at a time, is renamed aside with a `.corrupt` suffix and the application starts with defaults, reporting this once through the error dialog.

@@ -60,7 +60,7 @@ Five kinds of thread exist.
 
 ## Concurrency on the instance
 
-**REQ-ARCH-10** Display reads never overlap a mutation. A refresh requested while a command is executing on the worker waits for the command to complete, and the completion itself requests a refresh, so nothing is lost by waiting. Every SDK call is still guarded: a failing read keeps the previous cached value and never aborts the refresh; a failing mutation is reported through the error surface.
+**REQ-ARCH-10** Display reads never overlap a mutation. What waits is a refresh, meaning a read of the object graph; drawing from state the application already holds never waits and never stops, so a view fed by the device registry keeps painting throughout a start-up that occupies the worker from the first frame. A refresh requested while a command is executing on the worker waits for the command to complete, and the completion itself requests a refresh, so nothing is lost by waiting. Every SDK call is still guarded: a failing read keeps the previous cached value and never aborts the refresh; a failing mutation is reported through the error surface.
 
 The SDK serialises reads against mutations internally, so a read issued during a mutation blocks for the mutation's whole duration and can deadlock against it. Waiting costs nothing the completion would not have caused anyway.
 

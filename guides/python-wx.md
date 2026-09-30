@@ -6,7 +6,7 @@ This guide covers only what the specification leaves to the stack. Behaviour, la
 
 - Python within the range the `opendaq` package publishes wheels for. The project is managed with `uv`: `uv init`, `uv add`, `uv run`. Configuration lives in `pyproject.toml`.
 - The openDAQ SDK is the `opendaq` package from PyPI, pinned to a minimum version. It carries the SDK runtime and its modules inside the package, so no separate installation is needed and nothing is copied at build time.
-- wxPython 4.3 or newer, pinned to a minimum version.
+- wxPython, pinned to an exact version as the build page requires of everything but the SDK. 4.3 is the minimum that works.
 - numpy, which `opendaq` depends on and whose arrays its readers return, is a direct dependency as well. Plotting is done with a custom widget so that the chart component's rules are met exactly; a plotting library would fight them.
 - Roboto Medium ships as package data. The repository carries the font and its licence in [`../assets/fonts/`](../assets/fonts/); copy both into the package, beside each other, so they land in the wheel and travel with the application. Do not fetch a font and do not use one installed on the machine.
 

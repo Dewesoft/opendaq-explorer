@@ -41,7 +41,7 @@ The id is `REQ-<AREA>-<nn>`. The area is the page that defines it and the ids on
 
 **Rationale is prose.** The paragraphs around a requirement explain why it exists. They are for the reader and are not requirements themselves. When the rationale describes a failure that motivated the rule, it is stated as a failure mode, not as history.
 
-**Nothing here names a library, language or toolkit.** Where a behaviour depends on the stack, the page says what must be true and the guide says how to make it true.
+**Nothing here names a library, language or toolkit.** Where a behaviour depends on the stack, the page says what must be true and the guide says how to make it true. openDAQ's own vocabulary is a different matter and appears literally: the names of its core events, its connection-string schemes and its status values are the domain's words, not one stack's spelling of them, and an implementation matches them exactly. What never appears is the name a particular binding gives a type, a method or a header.
 
 ## Building the application from this specification
 

@@ -6,7 +6,7 @@ Live View is for watching one signal closely: a rolling time chart above a spect
 
 ## Layout
 
-![Live View wireframe](../assets/wire-live-view.svg)
+![Live View wireframe](../figures/wire-live-view.svg)
 
 **REQ-LIVE-01** The tab is a horizontal split: a signal tree on the left with a default width of 280 points, and a chart area that takes the remaining width. The chart area is a vertical split with the time chart above and the spectrum below, default 1:1. Both splitter positions persist.
 
@@ -24,7 +24,7 @@ Live View is for watching one signal closely: a rolling time chart above a spect
 
 **REQ-LIVE-06** When the shared selection identity changes on another tab, the tree selects: the signal itself when the identity names a signal in the tree; the first value signal beneath it when it names a channel or function block; nothing new when it names a device or anything else. Selecting a signal here publishes its identity in turn. A guard prevents the two directions from feeding each other.
 
-**REQ-LIVE-07** After every refresh the selected signal is re-selected by identity. If the signal no longer exists the selection is cleared, the reader is stopped, and both charts show "Signal no longer available".
+**REQ-LIVE-07** After every refresh the selected signal is re-selected by identity. If the signal no longer exists the selection is cleared, the reader is stopped, and both charts show "Signal no longer available" rather than the empty-chart placeholder. Clearing a selection because a signal vanished is remembered until the user selects again, since otherwise the chart cannot tell that case from never having had a signal.
 
 ## Time chart
 
