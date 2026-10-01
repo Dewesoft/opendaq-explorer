@@ -1,3 +1,0 @@
-// Windows application icon — lowest-numbered ICON resource becomes the exe icon
-// shown in Explorer, taskbar, and Alt+Tab.
-1 ICON "app.ico"

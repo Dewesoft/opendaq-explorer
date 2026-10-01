@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<rect x="10" y="10" width="700" height="400" rx="6" fill="none" stroke="#8C8C8C" stroke-width="1.5"/>
+<rect x="10" y="10" width="700" height="32" rx="6" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="22" y="31" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="bold">openDAQ Explorer</text>
+<text x="690" y="31" font-size="14" fill="#8C8C8C" text-anchor="end" font-weight="normal">×</text>
+<text x="668" y="31" font-size="12" fill="#8C8C8C" text-anchor="end" font-weight="normal">□</text>
+<text x="646" y="31" font-size="14" fill="#8C8C8C" text-anchor="end" font-weight="normal">–</text>
+<line x1="10" y1="80" x2="710" y2="80" stroke="#8C8C8C" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="22" y="54" width="78" height="26" rx="4" fill="rgba(249,115,22,0.18)" stroke="#F97316" stroke-width="1.5"/>
+<text x="61.0" y="72" font-size="13" fill="#F97316" text-anchor="middle" font-weight="normal">Devices</text>
+<rect x="108" y="54" width="108" height="26" rx="4" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="162.0" y="72" font-size="13" fill="#8C8C8C" text-anchor="middle" font-weight="normal">Configuration</text>
+<rect x="224" y="54" width="82" height="26" rx="4" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="265.0" y="72" font-size="13" fill="#8C8C8C" text-anchor="middle" font-weight="normal">Live View</text>
+<line x1="22" y1="80" x2="100" y2="80" stroke="#F97316" stroke-width="2" stroke-linecap="round"/>
+<rect x="586" y="56" width="112" height="22" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
+<text x="594" y="71.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">Theme: Dark</text>
+<polygon points="682,65.0 690,65.0 686,70.0" fill="#8C8C8C"/>
+<text x="360" y="250" font-size="15" fill="rgba(140,140,140,0.35)" text-anchor="middle" font-weight="normal" font-style="italic">active tab content</text>
+</svg>

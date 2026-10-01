@@ -1,0 +1,27 @@
+openDAQ Explorer
+Copyright 2026 Dewesoft d.o.o.
+
+Licensed under the Apache License, Version 2.0. The licence text is in LICENSE.
+
+--------------------------------------------------------------------------------
+Third-party work distributed in this repository
+--------------------------------------------------------------------------------
+
+Roboto Medium — assets/fonts/Roboto-Medium.ttf
+Copyright 2011 Google Inc. All Rights Reserved.
+Licensed under the Apache License, Version 2.0.
+Licence text: assets/fonts/LICENSE-Roboto.txt
+
+--------------------------------------------------------------------------------
+Work referenced but not distributed
+--------------------------------------------------------------------------------
+
+This repository holds a specification and example implementations of it. It
+vendors no SDK and no toolkit: an implementation's build obtains each dependency
+itself, and no source or binary originating from one is stored here.
+
+The openDAQ SDK and every dependency a guide names carry their own terms, which
+nothing here grants any right to, and this file is not a substitute for reading
+them. Those terms attach to whoever builds and distributes a binary. A binary
+released from this project therefore carries its own third-party notices in its
+own archive; this file covers the contents of the repository.
