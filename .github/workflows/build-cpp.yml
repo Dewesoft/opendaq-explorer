@@ -1,11 +1,7 @@
 name: C++
 
 on:
-  pull_request:
-    paths: [implementations/cpp-imgui/**, .github/workflows/build-cpp.yml]
-  push:
-    branches: [main]
-    paths: [implementations/cpp-imgui/**, .github/workflows/build-cpp.yml]
+  workflow_dispatch:
   workflow_call:
     inputs:
       version:
@@ -14,10 +10,6 @@ on:
       retention-days:
         type: number
         default: 7
-
-concurrency:
-  group: cpp-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   OPENDAQ_VERSION: 3.40.3
@@ -113,9 +105,15 @@ jobs:
           "$app/opendaq-explorer" > app.log 2>&1 &
           pid=$!
           sleep 10
-          kill -0 "$pid" || { cat app.log; exit 1; }
-          grep -q "$app/libopendaq" "/proc/$pid/maps"
-          grep -q "$app/modules/libref_device_module" "/proc/$pid/maps"
+          if ! kill -0 "$pid" 2>/dev/null; then
+            wait "$pid" && status=0 || status=$?
+            echo "opendaq-explorer exited with status $status"
+            cat app.log
+            exit 1
+          fi
+          for lib in libopendaq modules/libref_device_module; do
+            grep -q "$app/$lib" "/proc/$pid/maps" || { echo "$lib was not loaded from the package"; grep -E 'opendaq|module' "/proc/$pid/maps"; exit 1; }
+          done
           import -window root smoke.png
           kill "$pid"
 
@@ -160,7 +158,7 @@ jobs:
             gh release download 26.2.4 --repo pal1000/mesa-dist-win --pattern $env:MESA_ARCHIVE --dir $mesa
           }
           if ((Get-FileHash "$mesa\$env:MESA_ARCHIVE").Hash -ne $env:MESA_SHA256) { throw "Mesa archive checksum mismatch" }
-          7z x "$mesa\$env:MESA_ARCHIVE" "-o$mesa" x64 | Out-Null
+          7z x -y "$mesa\$env:MESA_ARCHIVE" "-o$mesa" x64 | Out-Null
           Copy-Item "$mesa\x64\*.dll" $app
           $proc = Start-Process "$app\opendaq-explorer.exe" -PassThru
           Start-Sleep 10
