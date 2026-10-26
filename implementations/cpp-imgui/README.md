@@ -53,7 +53,22 @@ cmake --build build -j
 ./build/opendaq-explorer
 ```
 
-On Linux and macOS the SDK's shared libraries are found through the build rpath and only `modules` is copied.
+On Linux and macOS the SDK's shared libraries are found through the build rpath and only `modules` is copied. On
+macOS the executable is an application bundle, `build/opendaq-explorer.app`.
+
+### Packaging
+
+Install into a directory, or let CPack write an archive (`.zip` on Windows and macOS, `.tar.gz` on Linux):
+
+```
+cmake --install build --config Release --prefix <directory>
+cpack --config build/CPackConfig.cmake -C Release
+```
+
+The result is self-contained: the SDK's libraries sit beside the executable, its `modules` folder beneath it, on
+Windows the Visual C++ runtime beside them, and `LICENSE`, `NOTICE` and `licenses` hold the notices of everything the
+package ships. The SDK publishes no licence file of its own, so `packaging/LICENSE-openDAQ.txt` carries openDAQ's
+licence as published in its repository.
 
 ### Modules
 
@@ -98,8 +113,9 @@ All versions are pinned at the top of [`CMakeLists.txt`](CMakeLists.txt).
 | Roboto Medium font | as shipped in `assets/fonts` | Apache-2.0 | All text; embedded in the executable |
 
 The build copies the licence texts of the fetched dependencies and of the font into a `licenses` folder next to the
-executable, so they travel with a distributed binary. The application icon (`assets/icon`) is the repository's own
-artwork; the PNGs are embedded for the window icon and `icon.ico` is the executable's resource.
+executable, and the install adds openDAQ's licence, so they travel with a distributed binary. The application icon
+(`assets/icon`) is the repository's own artwork; the PNGs are embedded for the window icon, `icon.ico` is the Windows
+executable's resource, and the macOS bundle's icon is assembled from the PNGs at build time.
 
 ## Deviations
 

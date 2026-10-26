@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  cpp:
+    uses: ./.github/workflows/build-cpp.yml
+    with:
+      version: ${{ github.ref_name }}
+      retention-days: 30
+
+  release:
+    needs: cpp
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" packages/* --repo "${{ github.repository }}" --draft --title "${{ github.ref_name }}" --generate-notes

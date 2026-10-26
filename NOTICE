@@ -7,10 +7,11 @@ Licensed under the Apache License, Version 2.0. The licence text is in LICENSE.
 Third-party work distributed in this repository
 --------------------------------------------------------------------------------
 
-Roboto Medium — assets/fonts/Roboto-Medium.ttf
+Roboto Medium — assets/fonts/Roboto-Medium.ttf, with copies inside each
+implementation under implementations/
 Copyright 2011 Google Inc. All Rights Reserved.
 Licensed under the Apache License, Version 2.0.
-Licence text: assets/fonts/LICENSE-Roboto.txt
+Licence text: assets/fonts/LICENSE-Roboto.txt, and beside each copy
 
 --------------------------------------------------------------------------------
 Work referenced but not distributed

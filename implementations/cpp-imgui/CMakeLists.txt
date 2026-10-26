@@ -88,22 +88,61 @@ else()
     target_compile_options(opendaq-explorer PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()
 if(APPLE)
-    set_target_properties(opendaq-explorer PROPERTIES BUILD_RPATH "${openDAQ_DIR}/../../../lib")
+    set(ICONSET ${CMAKE_CURRENT_BINARY_DIR}/opendaq-explorer.iconset)
+    set(ICNS ${CMAKE_CURRENT_BINARY_DIR}/opendaq-explorer.icns)
+    set(ICON_COMMANDS)
+    set(ICON_SOURCES)
+    foreach(pair 16:16x16 32:16x16@2x 32:32x32 64:32x32@2x 128:128x128 256:128x128@2x 256:256x256)
+        string(REPLACE ":" ";" pair ${pair})
+        list(GET pair 0 size)
+        list(GET pair 1 name)
+        set(png ${CMAKE_CURRENT_SOURCE_DIR}/assets/icon/icon-${size}.png)
+        list(APPEND ICON_COMMANDS COMMAND ${CMAKE_COMMAND} -E copy ${png} ${ICONSET}/icon_${name}.png)
+        list(APPEND ICON_SOURCES ${png})
+    endforeach()
+    list(REMOVE_DUPLICATES ICON_SOURCES)
+    add_custom_command(OUTPUT ${ICNS}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${ICONSET}
+        ${ICON_COMMANDS}
+        COMMAND iconutil -c icns ${ICONSET} -o ${ICNS}
+        DEPENDS ${ICON_SOURCES}
+        VERBATIM)
+    target_sources(opendaq-explorer PRIVATE ${ICNS})
+    set_source_files_properties(${ICNS} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    set_target_properties(opendaq-explorer PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_BUNDLE_NAME "openDAQ Explorer"
+        MACOSX_BUNDLE_GUI_IDENTIFIER com.dewesoft.opendaq-explorer
+        MACOSX_BUNDLE_ICON_FILE opendaq-explorer.icns
+        BUILD_RPATH "${openDAQ_DIR}/../../../lib"
+        INSTALL_RPATH "@executable_path")
+    set(BUILD_LICENSE_DIR $<TARGET_BUNDLE_CONTENT_DIR:opendaq-explorer>/Resources/licenses)
 elseif(UNIX)
-    set_target_properties(opendaq-explorer PROPERTIES BUILD_RPATH "$<TARGET_FILE_DIR:daq::opendaq>")
+    set_target_properties(opendaq-explorer PROPERTIES
+        BUILD_RPATH "$<TARGET_FILE_DIR:daq::opendaq>"
+        INSTALL_RPATH "$ORIGIN")
+endif()
+if(NOT APPLE)
+    set(BUILD_LICENSE_DIR $<TARGET_FILE_DIR:opendaq-explorer>/licenses)
 endif()
 
-set(NOTICE_FILES
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/LICENSE-Roboto.txt
-    ${imgui_SOURCE_DIR}/LICENSE.txt
-    ${glfw_SOURCE_DIR}/LICENSE.md
-    ${nfd_SOURCE_DIR}/LICENSE)
+set(LICENSES
+    "${CMAKE_CURRENT_SOURCE_DIR}/packaging/LICENSE-openDAQ.txt|openDAQ.txt"
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/LICENSE-Roboto.txt|Roboto.txt"
+    "${imgui_SOURCE_DIR}/LICENSE.txt|DearImGui.txt"
+    "${glfw_SOURCE_DIR}/LICENSE.md|GLFW.txt"
+    "${nfd_SOURCE_DIR}/LICENSE|nativefiledialog-extended.txt")
+set(LICENSE_COMMANDS)
+foreach(entry IN LISTS LICENSES)
+    string(REPLACE "|" ";" entry ${entry})
+    list(GET entry 0 source)
+    list(GET entry 1 name)
+    list(APPEND LICENSE_COMMANDS COMMAND ${CMAKE_COMMAND} -E copy_if_different ${source} ${BUILD_LICENSE_DIR}/${name})
+    install(FILES ${source} DESTINATION licenses RENAME ${name})
+endforeach()
 add_custom_command(TARGET opendaq-explorer POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:opendaq-explorer>/licenses
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/LICENSE-Roboto.txt $<TARGET_FILE_DIR:opendaq-explorer>/licenses/Roboto.txt
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${imgui_SOURCE_DIR}/LICENSE.txt $<TARGET_FILE_DIR:opendaq-explorer>/licenses/DearImGui.txt
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${glfw_SOURCE_DIR}/LICENSE.md $<TARGET_FILE_DIR:opendaq-explorer>/licenses/GLFW.txt
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${nfd_SOURCE_DIR}/LICENSE $<TARGET_FILE_DIR:opendaq-explorer>/licenses/nativefiledialog-extended.txt
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${BUILD_LICENSE_DIR}
+    ${LICENSE_COMMANDS}
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${OPENDAQ_MODULES_DIR} $<TARGET_FILE_DIR:opendaq-explorer>/modules
     VERBATIM)
 if(WIN32)
@@ -111,3 +150,31 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:opendaq-explorer> $<TARGET_FILE_DIR:opendaq-explorer>
         COMMAND_EXPAND_LISTS)
 endif()
+
+install(TARGETS opendaq-explorer BUNDLE DESTINATION . RUNTIME DESTINATION .)
+install(FILES packaging/LICENSE packaging/NOTICE DESTINATION .)
+if(APPLE)
+    set(INSTALL_BIN_DIR opendaq-explorer.app/Contents/MacOS)
+else()
+    set(INSTALL_BIN_DIR .)
+    # The bundle already carries the modules the build copied into it.
+    install(DIRECTORY ${OPENDAQ_MODULES_DIR}/ DESTINATION modules)
+endif()
+install(IMPORTED_RUNTIME_ARTIFACTS daq::opendaq daq::daqcoreobjects daq::daqcoretypes
+    RUNTIME DESTINATION ${INSTALL_BIN_DIR} LIBRARY DESTINATION ${INSTALL_BIN_DIR})
+if(WIN32)
+    set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION .)
+    include(InstallRequiredSystemLibraries)
+endif()
+if(APPLE)
+    # The install rpath rewrite breaks the ad-hoc signature.
+    install(CODE "execute_process(COMMAND codesign --force --deep --sign - \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/opendaq-explorer.app\" COMMAND_ERROR_IS_FATAL ANY)")
+endif()
+
+if(UNIX AND NOT APPLE)
+    set(CPACK_GENERATOR TGZ)
+else()
+    set(CPACK_GENERATOR ZIP)
+endif()
+set(CPACK_PACKAGE_NAME opendaq-explorer)
+include(CPack)

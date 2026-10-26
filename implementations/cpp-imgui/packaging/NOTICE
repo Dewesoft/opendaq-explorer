@@ -1,0 +1,15 @@
+openDAQ Explorer
+Copyright 2026 Dewesoft d.o.o.
+
+Licensed under the Apache License, Version 2.0. The licence text is in LICENSE.
+
+This package includes third-party software, each under its own licence:
+
+openDAQ SDK libraries and modules - Apache License 2.0 - licenses/openDAQ.txt
+Dear ImGui - MIT - licenses/DearImGui.txt
+GLFW - zlib - licenses/GLFW.txt
+nativefiledialog-extended - zlib - licenses/nativefiledialog-extended.txt
+Roboto Medium, Copyright 2011 Google Inc. - Apache License 2.0 - licenses/Roboto.txt
+stb_image - public domain
+Microsoft Visual C++ runtime libraries (Windows only) - redistributed under the
+Visual Studio licence terms

@@ -29,7 +29,7 @@ uv sync
 uv run opendaq-explorer
 ```
 
-`uv sync` creates `.venv` and installs the locked dependencies; `uv run opendaq-explorer` starts the application. No environment variable and no copying is needed. The `uv run` launcher carries uv's icon; the window and task bar use the shipped icon set, and the executable's own icon belongs to the packaged build. For an offline install, uv's own offline mode (`uv sync --offline`) uses its cache; there is nothing per dependency to configure.
+`uv sync` creates `.venv` and installs the locked dependencies; `uv run opendaq-explorer` starts the application. No environment variable and no copying is needed. The window and task bar use the shipped icon set; the executable is uv's launcher and carries uv's icon (see deviations). For an offline install, uv's own offline mode (`uv sync --offline`) uses its cache; there is nothing per dependency to configure.
 
 ### Modules
 
@@ -79,3 +79,4 @@ Each records an underspecified point and the reading chosen.
 - **The error dialog's text area is a painted, wrapping text view.** A native multi-line edit cannot take the theme's colours; the Copy button copies the whole text and a right-click copies it too, but the text cannot be partly selected.
 - **The Device info tab leaves out the object-valued info properties** (server capabilities, configuration connection info, active client connections); the Connections tab shows the capabilities and statuses they hold.
 - **A core event whose name cannot be read is treated as a refresh trigger,** so it is acted on rather than dropped.
+- **The executable does not carry the application icon.** The application is started through uv's launcher, whose icon is uv's, and nothing in a uv-managed project can change it. The window and the task bar show the shipped icon.
