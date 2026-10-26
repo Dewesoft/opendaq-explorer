@@ -20,7 +20,7 @@ The Devices tab is where the user finds devices and connects to them. Everything
 
 **REQ-DEV-05** Rows are keyed by connection string. Two rows never share one. A device that is both persisted and discovered is one row.
 
-**REQ-DEV-06** Rows appear in this order: devices from the persisted list in their persisted order, then every other device sorted by name. A row keeps its position while its state changes, so nothing jumps under the pointer. A device the user connects joins the end of the persisted section at that moment, leaving the sorted one: that is the only move a row ever makes, and it follows the user's own action rather than happening under the pointer.
+**REQ-DEV-06** Rows appear in this order: devices from the persisted list in their persisted order, then every other device sorted by name. A row keeps its position while its state changes, so nothing jumps under the pointer. A device the user connects joins the end of the persisted section at that moment, leaving the sorted one: that is the only move a row ever makes, and it follows the user's own action rather than happening under the pointer. A device the user disconnects leaves the persisted list but keeps its row where it is for the rest of the session; the next launch sorts it with the others.
 
 ## Start-up
 

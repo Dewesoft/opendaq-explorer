@@ -14,7 +14,7 @@ Everything the application remembers between runs, in one table, with the rule f
 
 | Key | Type | Written when |
 |---|---|---|
-| `window/x`, `window/y`, `window/width`, `window/height` | Integers, points at the reference scale | Window move or resize ends |
+| `window/x`, `window/y`, `window/width`, `window/height` | Integers, points at the reference scale, converted with the scale factor of the display the window is on | Window move or resize ends |
 | `window/maximized` | Bool | Maximise state changes |
 | `shell/lastTab` | Tab name | Tab changes |
 | `shell/theme` | `dark` or `light` | Theme combo changes |
@@ -40,7 +40,7 @@ Everything the application remembers between runs, in one table, with the rule f
 
 **REQ-PERSIST-05** A setting is written when the user action that changes it completes, never during a rebuild, and never on a timer. Values that change continuously, such as a drag, are written when the gesture ends, or, where the toolkit reports no end of gesture, shortly after the last change.
 
-**REQ-PERSIST-06** Expansion entries whose device is neither in the connected list nor connected are pruned on write: their keys open with the connection string, so the device is known from the key alone. Group and instance-section entries are keyed by global id, which names no device that is not connected, so they are not pruned and may accumulate. An instance-section entry is still dropped when its host no longer has the number of sections the entry holds, since the fractions no longer describe anything.
+**REQ-PERSIST-06** Expansion entries whose device is neither in the connected list nor connected are pruned on write: their keys open with the connection string, so the device is known from the key alone. Group and instance-section entries are keyed by global id, which names no device that is not connected, so they are not pruned and may accumulate. An instance-section entry is still dropped when its host is next shown with a different number of sections than the entry holds, since the fractions no longer describe anything. Only the host knows its section count, so until it is shown the entry is kept.
 
 ## Reading
 

@@ -28,7 +28,7 @@ Every later page follows these. When a page seems to leave something open, the p
 6. **Failures are shown, copyable and specific.** No silent failure, no one-line message box for a multi-line error, no snapping a field back without saying why.
 7. **Layout, selection and connections persist.** The application reopens where the user left it.
 8. **One theme, one glyph set, one chart component.** Defined once, used everywhere. No colour or icon depends on the host system.
-9. **Works without hardware.** Everything the specification describes is exercisable against the two reference devices and the simulator device the SDK ships.
+9. **Works without hardware.** Everything the specification describes is exercisable against the two reference devices and the simulator device the SDK ships, with a small helper server standing in for a second machine. The few rules those devices cannot reach are checked by reading the code, and the validation page names each one.
 10. **Nothing shown is hidden or trapped.** A dialog wraps long text rather than clipping it, every displayed key and value can be copied on its own, and a tooltip is never the only way to see a value. Ellipsis is for fixed-space labels whose full value is one click away.
 11. **Behaviour follows the signal's kind, never its rate.** Whether a signal is charted, shown as a value or as an array is decided by its descriptor; whether samples show as dots is decided by their spacing on screen; and both are re-evaluated as the signal changes, without the user reselecting anything.
 
