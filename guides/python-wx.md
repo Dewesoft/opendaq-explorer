@@ -23,7 +23,7 @@ This guide covers only what the specification leaves to the stack. Behaviour, la
 
 - `uv run opendaq-explorer` starts the application from a clean checkout after `uv sync`. Nothing else is required.
 - Modules are found where the session page says: at `OPENDAQ_MODULES_PATH` when it is set, passed to the instance as its module path, and otherwise wherever the package looks by default, which is its own modules directory. Pass no module path in the default case.
-- `uv run` starts the application through a launcher that carries uv's icon, not the application's, and a wheel installs the same kind of launcher. The executable icon the shell requires belongs to the packaged build, which is therefore what the walkthrough's executable-icon check runs against.
+- `uv run` starts the application through a launcher that carries uv's icon, not the application's, and a wheel installs the same kind of launcher. The executable icon the shell requires cannot be met this way; an implementation that is not packaged into its own executable records that as a deviation.
 - On Linux a display is required; on a headless machine use `xvfb-run`.
 
 ## openDAQ Python binding pitfalls

@@ -1,0 +1,192 @@
+name: C++
+
+on:
+  pull_request:
+    paths: [implementations/cpp-imgui/**, .github/workflows/build-cpp.yml]
+  push:
+    branches: [main]
+    paths: [implementations/cpp-imgui/**, .github/workflows/build-cpp.yml]
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      retention-days:
+        type: number
+        default: 7
+
+concurrency:
+  group: cpp-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  OPENDAQ_VERSION: 3.40.3
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows-x64
+            runner: windows-2022
+            sdk: x86_64-windows-msvc-143-release.exe
+          - target: linux-x64
+            runner: ubuntu-24.04
+            sdk: x86_64-linux-gcc-13-release.deb
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+            sdk: armv8-linux-gcc-13-release.deb
+          - target: macos-arm64
+            runner: macos-26
+            sdk: armv8-macos-apple-clang-21-release.pkg
+    runs-on: ${{ matrix.runner }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PACKAGE: opendaq-explorer-${{ inputs.version || github.sha }}-${{ matrix.target }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the openDAQ SDK
+        run: gh release download "v$OPENDAQ_VERSION" --repo openDAQ/openDAQ --pattern "opendaq-$OPENDAQ_VERSION-${{ matrix.sdk }}" --dir "$RUNNER_TEMP/sdk"
+
+      - name: Install the openDAQ SDK (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "$env:RUNNER_TEMP\sdk\*.exe" | Select-Object -First 1
+          Start-Process $installer.FullName -ArgumentList '/S', "/D=$env:RUNNER_TEMP\opendaq" -Wait
+          "SDK_PREFIX=$($env:RUNNER_TEMP -replace '\\', '/')/opendaq" | Out-File $env:GITHUB_ENV -Append
+
+      - name: Install the openDAQ SDK and build dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libgl-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxkbcommon-dev \
+            libwayland-dev wayland-protocols libgtk-3-dev xvfb imagemagick
+          sudo apt-get install -y -qq "$RUNNER_TEMP"/sdk/*.deb
+          echo "SDK_PREFIX=/opt/opendaq" >> "$GITHUB_ENV"
+
+      - name: Install the openDAQ SDK (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          sudo installer -pkg "$RUNNER_TEMP"/sdk/*.pkg -target /
+          test -f /opt/opendaq/lib/cmake/opendaq/openDAQConfig.cmake
+          echo "SDK_PREFIX=/opt/opendaq" >> "$GITHUB_ENV"
+
+      - name: Build and package
+        run: |
+          cmake -S implementations/cpp-imgui -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$SDK_PREFIX"
+          cmake --build build --config Release --parallel
+          cd build && cpack -C Release -D "CPACK_PACKAGE_FILE_NAME=$PACKAGE"
+
+      # Smoke runs start the unpacked package with the SDK removed and check the SDK came from the package.
+      - name: Prepare the smoke run
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkg"
+          (cd "$RUNNER_TEMP/pkg" && cmake -E tar xf "$GITHUB_WORKSPACE"/build/"$PACKAGE".*)
+          case "$RUNNER_OS" in
+            Linux) settings="$RUNNER_TEMP/config/openDAQ/Explorer"; echo "XDG_CONFIG_HOME=$RUNNER_TEMP/config" >> "$GITHUB_ENV" ;;
+            macOS) settings="$HOME/Library/Application Support/openDAQ/Explorer" ;;
+            Windows) settings="$APPDATA/openDAQ/Explorer" ;;
+          esac
+          mkdir -p "$settings"
+          printf 'devices/connected[0]=daqref://device0\n' > "$settings/settings.ini"
+          case "$RUNNER_OS" in
+            Linux) sudo dpkg -r opendaq ;;
+            macOS) sudo mv "$SDK_PREFIX" "$SDK_PREFIX.hidden" ;;
+            Windows) mv "$SDK_PREFIX" "$SDK_PREFIX.hidden" ;;
+          esac
+
+      - name: Smoke run (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          Xvfb :99 -screen 0 1280x800x24 &
+          export DISPLAY=:99
+          for _ in $(seq 50); do [ -e /tmp/.X11-unix/X99 ] && break; sleep 0.1; done
+          app="$RUNNER_TEMP/pkg/$PACKAGE"
+          "$app/opendaq-explorer" > app.log 2>&1 &
+          pid=$!
+          sleep 10
+          kill -0 "$pid" || { cat app.log; exit 1; }
+          grep -q "$app/libopendaq" "/proc/$pid/maps"
+          grep -q "$app/modules/libref_device_module" "/proc/$pid/maps"
+          import -window root smoke.png
+          kill "$pid"
+
+      # Hosted macOS runners have no GPU, so the window cannot open; the instance is created before it,
+      # so pass if the loader took the SDK and its modules from the bundle.
+      - name: Smoke run (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          bundle="$RUNNER_TEMP/pkg/$PACKAGE/opendaq-explorer.app"
+          DYLD_PRINT_LIBRARIES=1 "$bundle/Contents/MacOS/opendaq-explorer" > app.log 2>&1 &
+          pid=$!
+          sleep 10
+          if kill -0 "$pid" 2>/dev/null; then
+            screencapture -x smoke.png
+            kill "$pid"
+          elif grep -q 'Failed to find a suitable pixel format' app.log \
+            && grep -q "$bundle/Contents/MacOS/libopendaq" app.log \
+            && grep -q "$bundle/Contents/MacOS/modules/libref_device_module" app.log; then
+            echo "::warning::No OpenGL on this runner; the SDK and its modules loaded from the bundle"
+          else
+            cat app.log
+            exit 1
+          fi
+
+      - uses: actions/cache@v6
+        if: runner.os == 'Windows'
+        with:
+          path: ${{ runner.temp }}/mesa
+          key: mesa3d-26.2.4-release-msvc
+
+      # Hosted Windows runners have no OpenGL 3 driver; Mesa's software renderer stands in.
+      - name: Smoke run (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          MESA_ARCHIVE: mesa3d-26.2.4-release-msvc.7z
+          MESA_SHA256: 351fc8c8b695878ffb3eaa044b3ead08672a48b1a045e3c3e3975811df0f6695
+        run: |
+          $app = "$env:RUNNER_TEMP\pkg\$env:PACKAGE"
+          $mesa = "$env:RUNNER_TEMP\mesa"
+          if (-not (Test-Path "$mesa\$env:MESA_ARCHIVE")) {
+            gh release download 26.2.4 --repo pal1000/mesa-dist-win --pattern $env:MESA_ARCHIVE --dir $mesa
+          }
+          if ((Get-FileHash "$mesa\$env:MESA_ARCHIVE").Hash -ne $env:MESA_SHA256) { throw "Mesa archive checksum mismatch" }
+          7z x "$mesa\$env:MESA_ARCHIVE" "-o$mesa" x64 | Out-Null
+          Copy-Item "$mesa\x64\*.dll" $app
+          $proc = Start-Process "$app\opendaq-explorer.exe" -PassThru
+          Start-Sleep 10
+          if ($proc.HasExited) { throw "opendaq-explorer exited with code $($proc.ExitCode)" }
+          $loaded = (Get-Process -Id $proc.Id).Modules.FileName
+          foreach ($dll in "$app\opendaq-64-3.dll", "$app\vcruntime140.dll", "$app\modules\ref_device_module-64-3.module.dll") {
+            if ($loaded -notcontains $dll) { throw "$dll was not loaded from the package" }
+          }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save("smoke.png")
+          Stop-Process $proc
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-${{ matrix.target }}
+          path: smoke.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.target }}
+          path: build/${{ env.PACKAGE }}.*
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention-days || 7 }}

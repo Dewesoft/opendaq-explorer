@@ -14,6 +14,10 @@ Then read the guide for your stack in [`guides/`](guides/). A guide covers only 
 
 If you are an agent, [`AGENTS.md`](AGENTS.md) has the operating rules: how to look up SDK identifiers, what may be committed, and what to do when the documents fall short.
 
+## Downloads
+
+Each [release](https://github.com/Dewesoft/opendaq-explorer/releases) carries C++ binaries for Windows x64, Linux x64, Linux ARM64 and macOS ARM64, with the openDAQ SDK inside: unpack and run `opendaq-explorer` (on macOS, `opendaq-explorer.app`). They are unsigned, so Windows asks for confirmation on first launch, and macOS blocks the first launch until it is allowed under System Settings → Privacy & Security → Open Anyway. The Python implementation runs from source; see its README.
+
 ## What is here
 
 | | |

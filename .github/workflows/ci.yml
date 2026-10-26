@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Repository checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Every requirement is validated and every cited requirement exists
+        run: |
+          grep -ohE '^\*\*REQ-[A-Z-]+-[0-9]+' docs/03-ux/*.md docs/04-architecture/*.md docs/06-build-and-run.md \
+            | tr -d '*' | sort -u > defined
+          grep -ohE 'REQ-[A-Z-]+-[0-9]+' docs/05-validation.md | sort -u > checked
+          unchecked=$(comm -23 defined checked)
+          undefined=$(comm -13 defined checked)
+          [ -z "$unchecked" ] || { echo "::error::Requirements no step checks: $unchecked"; exit 1; }
+          [ -z "$undefined" ] || { echo "::error::Cited but not defined: $undefined"; exit 1; }
+          echo "$(wc -l < defined) requirements, all validated"
+
+      - name: The C++ package carries the repository's licence
+        run: cmp LICENSE implementations/cpp-imgui/packaging/LICENSE
+
+      - name: No machine-specific paths in the implementations
+        run: |
+          if grep -rnIE '(^|[^A-Za-z0-9])[A-Za-z]:[\\/][A-Za-z]|/Users/[a-z]|/home/[a-z]' implementations; then
+            echo "::error::Absolute or machine-specific paths found"
+            exit 1
+          fi

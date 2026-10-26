@@ -6,12 +6,18 @@
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 #include <nfd.h>
+#include <string>
 #include <vector>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #ifdef _MSC_VER
 #pragma warning(push, 0)
@@ -64,7 +70,7 @@ float emToRasterFactor(const unsigned char* ttf, size_t size)
         return 1.0f;
     const uint16_t tables = be16(ttf + 4);
     int unitsPerEm = 0, ascent = 0, descent = 0;
-    for (uint16_t i = 0; i < tables && 12 + (i + 1) * 16 <= size; ++i)
+    for (uint16_t i = 0; i < tables && 12 + (i + 1) * size_t{16} <= size; ++i)
     {
         const unsigned char* rec = ttf + 12 + i * 16;
         const uint32_t offset = be32(rec + 8);
@@ -237,12 +243,31 @@ bool placeOnDisplay(long long px, long long py, int& outX, int& outY)
     }
     return false;
 }
+
+std::string gLastGlfwError;
+
+void onGlfwError(int code, const char* text)
+{
+    std::fprintf(stderr, "GLFW error %d: %s\n", code, text);
+    gLastGlfwError = text;
+}
+
+// The window, and with it the error dialog, does not exist yet.
+int failStartup()
+{
+#ifdef _WIN32
+    const std::string text = "openDAQ Explorer could not open its window.\n\n" + gLastGlfwError;
+    MessageBoxA(nullptr, text.c_str(), "openDAQ Explorer", MB_OK | MB_ICONERROR);
+#endif
+    return 1;
+}
 }
 
 int main()
 {
+    glfwSetErrorCallback(onGlfwError);
     if (!glfwInit())
-        return 1;
+        return failStartup();
     NFD_Init();
 
     App app(wake);
@@ -270,7 +295,7 @@ int main()
     {
         app.shutdown();
         glfwTerminate();
-        return 1;
+        return failStartup();
     }
     gShell.window = window;
     setIcon(window);
