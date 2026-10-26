@@ -48,13 +48,13 @@ sequenceDiagram
 
 ## Connection status
 
-**REQ-SESS-08** A connected entry's state is derived from the device's connection status container on every refresh: any status "Reconnecting" makes the entry Reconnecting; the configuration status "Unrecoverable" makes it Unreachable and starts the retry schedule; otherwise the entry is Connected. A streaming status of "Removed" changes nothing at the entry level.
+**REQ-SESS-08** A connected entry's state is derived from the device's connection status container on every refresh: any status "Reconnecting" makes the entry Reconnecting; the configuration status "Unrecoverable" makes it Unreachable and starts the retry schedule; otherwise the entry is Connected. A streaming status of "Removed" changes nothing at the entry level. While an entry is Reconnecting, a read of its device's graph that fails during a refresh opens no error dialog: the entry's state already reports the loss, and the models keep that device's part as it was last read in full. Some reads still succeed from the SDK's local copy after the link drops, so keeping only the values that failed would mix old structure with new.
 
 **REQ-SESS-09** A connected device that disappears from the instance without a disconnect command, for example because the server removed it, makes its entry Unreachable and starts the retry schedule. Presence is decided by the device object's identity, its global id or the reference itself, never by the connection string the device's info reports: a real device reports a different string than the one it was connected with.
 
 ## Retry
 
-**REQ-SESS-10** An Unreachable entry retries after 2, 4, 8, 16 and 32 seconds, then every 60 seconds. A retry is a command on the worker that removes the failed device object if one exists and then makes one connect call with the connection string unchanged, exactly like a first connect. Success moves the entry to Connected and clears the schedule. Failure records the message and advances the schedule. A manual Connect runs a retry immediately and resets the schedule to its first interval. A Disconnect cancels the schedule.
+**REQ-SESS-10** An Unreachable entry retries after 2, 4, 8, 16 and 32 seconds, then every 60 seconds. A retry is a command on the worker that removes the failed device object if it is still in the instance and then makes one connect call with the connection string unchanged, exactly like a first connect. A removal that fails is recorded as the entry's last error and does not prevent the connect call. Success moves the entry to Connected and clears the schedule. Failure records the message and advances the schedule. A manual Connect runs a retry immediately and resets the schedule to its first interval. A Disconnect cancels the schedule.
 
 **REQ-SESS-11** The countdown shown by the Devices tab is derived from the scheduled time each frame; the schedule holds a time, not a counter.
 

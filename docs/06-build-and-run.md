@@ -6,7 +6,7 @@ What must be true of any implementation's build, regardless of stack. The stack 
 
 ## Portability
 
-**REQ-BUILD-01** The implementation builds and runs on Windows, Linux and macOS, on x86-64 and ARM64, from a single unmodified source tree.
+**REQ-BUILD-01** The implementation builds and runs on Windows, Linux and macOS, on x86-64 and ARM64, from a single unmodified source tree, for every pair of platform and architecture the openDAQ SDK is published for in the stack's form. A pair the SDK does not cover is out of scope, and the README names it. A pair the SDK covers but another dependency publishes no binary for is built from that dependency's source.
 
 **REQ-BUILD-02** No committed file contains an absolute path, a drive letter, a user's home directory, a machine name, or any value valid on only one machine or one platform. Build presets, editor configuration and helper scripts are committed files.
 

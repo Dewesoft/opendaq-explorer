@@ -14,7 +14,7 @@ The Configuration tab is the workbench. It shows every connected device as a tre
 
 ## Toolbar
 
-**REQ-CFG-03** With nothing selected every toolbar control is disabled. With a view-only device selected every control that writes is disabled while Info and Status stay enabled. With a locked device selected every control that writes is disabled except the operation mode combo and the Lock toggle, so the user can unlock it.
+**REQ-CFG-03** With nothing selected every toolbar control is disabled. With a view-only device selected every control that writes is disabled while Info and Status stay enabled. With a locked device selected every control that writes is disabled except the operation mode combo and the Lock toggle, so the user can unlock it. Save is not a control that writes: it reads the device's configuration and writes a file, so it stays enabled on view-only and locked devices. Load writes to the device and is disabled on both.
 
 **REQ-CFG-04** The operation mode combo lists the modes the device advertises under the SDK's own names and shows the current one. Choosing a mode writes it on the worker with the combo in its busy state. The combo is hidden when the device advertises no modes. Choosing a mode changes nothing else; in particular it does not lock or unlock the device.
 
@@ -24,7 +24,7 @@ The Configuration tab is the workbench. It shows every connected device as a tre
 
 **REQ-CFG-07** "Remove function block" is enabled only when the selected node is a function block that is not a channel. It asks for confirmation naming the block, then removes it from its parent on the worker. The selection moves to the parent.
 
-**REQ-CFG-08** "Load…" opens the platform's file-open dialog filtered to `.json`, the SDK rendering a device's configuration as JSON text and defining no file format of its own, reads the file, and applies it to the device on the worker under the blocking busy dialog. "Save…" opens the file-save dialog and writes the device's configuration text. A failure of either opens the error dialog. The dialogs open without stalling rendering.
+**REQ-CFG-08** "Load…" opens the platform's file-open dialog filtered to `.json`, the SDK rendering a device's configuration as JSON text and defining no file format of its own, reads the file, and applies it to the device on the worker under the blocking busy dialog. "Save…" opens the file-save dialog and writes the device's configuration text. A failure of either opens the error dialog. The platform's file dialog is modal to the window and may pause the window's drawing while it is open; once it closes, the application is responsive on the next frame, with the busy dialog already showing.
 
 **REQ-CFG-09** The Active toggle reads "Active" in the Ok pair when the component is active and "Inactive" in the normal button style otherwise. Clicking writes the new state on the worker. The tree dot and the previews follow on the next refresh.
 
@@ -56,7 +56,7 @@ Device
 
 The Channels, Function blocks and Signals folders are the application's own grouping nodes, drawn with those fixed labels; the SDK's own folder components are not shown as nodes and their names are never displayed. A folder is omitted when it would be empty. Output signals are listed under the channel or function block that produces them; domain signals are never listed. A function block's child instances are not tree nodes, they belong to the instances column, but their output signals are listed under the host so the host's data is visible in both trees. Selecting a signal previews that one signal.
 
-**REQ-TREE-UX-02** Each row shows, left to right: the disclosure triangle for nodes with children, a status dot for channels, function blocks, input ports and signals, the node glyph, and the name. Device names are drawn in Accent and bold. A device that is not in the Connected state shows its state glyph after its name, and its subtree is drawn in TextDisabled.
+**REQ-TREE-UX-02** Each row shows, left to right: the disclosure triangle for nodes with children, a status dot for channels, function blocks, input ports and signals, the node glyph, and the name. Device names are drawn in Accent. A device that is not in the Connected state shows its state glyph after its name, and its subtree is drawn in TextDisabled.
 
 **REQ-TREE-UX-03** The status dot is DotRed when any status of the component has the value Error, DotOrange when any has Warning, otherwise DotGreen when the component is active and DotGrey when it is not. Its tooltip names the status and message that set the colour.
 
@@ -96,7 +96,7 @@ The Channels, Function blocks and Signals folders are the application's own grou
 
 **REQ-PROP-UX-05** Numeric and text fields commit on Enter and on losing focus, never per keystroke. While a field is being edited it shows the user's text; every other field shows the live value. A refresh never replaces the text of the field being edited.
 
-**REQ-PROP-UX-06** A write runs on the worker with the row's field in its busy state. On success the field shows the value re-read from the device. On failure the field returns to the live value and the device's message appears in ErrText beneath the row until the field is next edited or the row is refreshed.
+**REQ-PROP-UX-06** A write runs on the worker with the row's field in its busy state. On success the field shows the value re-read from the device. On failure the field returns to the live value and the device's message appears in ErrText beneath the row until the field is next edited or the row is refreshed. A value clamped to min or max before writing is not a failure: the clamped value is written and the note saying so appears beneath the row in WarnText, clearing under the same rule.
 
 **REQ-PROP-UX-07** A property that is read-only, or whose device is view-only or locked, renders read-only: ReadOnlyText on Field, no hover, no edit. Read-only differs visibly from disabled.
 
@@ -147,5 +147,4 @@ The third column depends on what is selected. For an instance host it manages th
 | Folder selected | Tree | Folder name, "Folders have no properties" | Empty |
 | Signal selected | Tree | "Signals have no properties" | The signal's chart |
 | Component with no signals selected | Tree | Form | "This component has no signals" |
-| Host without any type and without instances | Tree | Form | "This function block offers no instance types" |
 | Selected device reconnecting | Subtree dimmed | Disabled, header "— reconnecting" | Charts with the connection-lost placeholder |

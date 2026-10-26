@@ -4,7 +4,7 @@ A specification for a cross-platform desktop application that finds openDAQ devi
 
 The application has three tabs. **Devices** discovers devices on the network, connects to them, and keeps them connected across a lost link. **Configuration** shows a connected device's component tree and edits its properties, with a live preview of any signal beside them. **Live View** charts a chosen signal as a time series, a spectrum, an array or a single value, following whatever the signal's descriptor says it is rather than anything the user has to pick.
 
-There is no implementation in this repository, and that is the point. The documents here are meant to be complete enough to build the application from without asking a question.
+The specification is the point of this repository. It is meant to be complete enough to build the application from without asking a question. The two implementations in [`implementations/`](implementations/) were built from it that way, each by an agent that saw only the specification and its stack's guide, and they are kept as reference builds. Where an implementation and the specification differ, the specification is right.
 
 ## Building from this
 
@@ -22,6 +22,7 @@ If you are an agent, [`AGENTS.md`](AGENTS.md) has the operating rules: how to lo
 | [`docs/figures/`](docs/figures/) | Wireframes and the glyph sheet. The pages treat these as the reference wherever they say "visibly", "small" or "does not overlap" |
 | [`guides/`](guides/) | Per-stack notes — currently C++ with Dear ImGui, and Python with wxPython |
 | [`assets/`](assets/) | The font and application icon that a built application ships, with their licences |
+| [`implementations/`](implementations/) | Reference builds: [C++ with Dear ImGui](implementations/cpp-imgui/) and [Python with wxPython](implementations/python-wx/), each with a README covering prerequisites, build commands and its deviations |
 
 Every requirement carries an identifier of the form `REQ-<AREA>-<nn>` and states only the rule. The prose around it explains why the rule exists and is not itself a requirement.
 
@@ -31,7 +32,7 @@ The walkthrough in [`docs/05-validation.md`](docs/05-validation.md) comes in thr
 
 Its last step is a coverage check. It extracts the requirement identifiers from the specification and from the walkthrough and diffs the two lists, so a requirement cannot be added without being validated, and a validation step cannot cite a requirement that does not exist. That check is what keeps the two documents honest as they change.
 
-The specification has been handed to an agent with no access to any existing implementation, once for each stack. Both builds produced a working application. Whatever those builds could not settle from the documents alone became the corrections in this repository's history — which is the useful part, and the reason the exercise is worth repeating whenever the specification moves.
+The specification has been handed to an agent with no access to any existing implementation, once for each stack. Both builds produced a working application, and the latest pair is what [`implementations/`](implementations/) holds. Whatever those builds could not settle from the documents alone became the corrections in this repository's history — which is the useful part, and the reason the exercise is worth repeating whenever the specification moves. A repeat run copies `docs/`, `guides/`, `assets/` and `AGENTS.md` into an empty directory with no history, so the agent cannot see the existing implementations.
 
 ## Licence
 

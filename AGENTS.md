@@ -6,6 +6,8 @@ These rules are for an AI assistant, or a person acting like one, who builds an 
 
 Read `docs/` in the numbered order given by its README, then the guide for the chosen stack, then this file. Do not start writing code before the reading is complete: most of the mistakes an implementation can make are decided in the architecture pages, which come after the UX pages.
 
+Do not read `implementations/` or the repository's history when building a new implementation. The existing implementations are reference builds made from the specification. An implementation built by reading them tests nothing, and it inherits their deviations as though the specification required them.
+
 ## Tooling for SDK lookups
 
 The specification names openDAQ concepts, never SDK identifiers. To find what a concept is called in the chosen stack, use the openDAQ MCP server or the Dewesoft RT MCP server when one is available in the session. They answer API questions directly and are the preferred route.

@@ -1,0 +1,19 @@
+[project]
+name = "opendaq-explorer"
+version = "1.0.0"
+description = "Desktop application for discovering, configuring and monitoring openDAQ devices"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "opendaq>=3.40.3",
+    "wxpython==4.3.2",
+    "numpy==2.5.4",
+]
+
+[project.scripts]
+opendaq-explorer = "opendaq_explorer.app:main"
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.11.0"]
+build-backend = "uv_build"

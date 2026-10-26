@@ -16,8 +16,7 @@ All fetched by CMake at pinned tags during configuration, each with a cache vari
 
 | Dependency | Licence | Role |
 |---|---|---|
-| Dear ImGui, docking branch | MIT | Core UI, with its bundled GLFW and OpenGL 3 backends |
-| ImPlot | MIT | Chart canvas for time and spectrum modes |
+| Dear ImGui, docking branch | MIT | Core UI and chart drawing, with its bundled GLFW and OpenGL 3 backends |
 | GLFW | zlib | Windowing and input |
 | nativefiledialog-extended | zlib | The platform's own file dialogs |
 | stb_image | Public domain or MIT | Decoding the shipped icon PNGs; neither ImGui nor the windowing library carries a decoder |
@@ -40,10 +39,9 @@ There is no application-shell library. Window creation, the frame loop, DPI, fon
 - Some devices deliver callable argument descriptions as structs with `Name` and `Type` fields instead of `IArgumentInfo` objects; decode both.
 - Iterate SDK lists with `const auto&`; the proxy iterators do not bind to a non-const reference.
 - `toString()` returns an `IString`; wrap it in `StringPtr` before `toStdString()`.
-- `ObjectPtr` overloads `operator&`, so `&somePtr` yields the raw interface address, not a pointer to the smart pointer. Any out-parameter API written the obvious way fails to compile with a confusing message.
 - `StreamReaderPtr::readWithDomain` takes four arguments, not the five of the raw interface: the status is returned rather than written to an out-parameter.
 - A stream reader reports nothing available until its first descriptor event has been consumed, and the connection puts that event at the head of the queue the moment the reader is created. `getAvailableCount` counts only as far as the next event, so a loop that reads only when that count is non-zero never reads at all: the event is never consumed, the count never moves off zero, and the chart sits on its placeholder with no error raised anywhere. Call `readWithDomain` unconditionally with a short timeout and treat an Event status as an ordinary outcome rather than a failure.
-- ImPlot `v1.0` is an incompatible rewrite of the API; pin `v0.17`. That pin also fixes Dear ImGui: ImPlot 0.17 does not build against the 1.92 font-atlas API, so pin ImGui to the 1.91 line of the docking branch, the tag `v1.91.8-docking`, rather than tracking that branch's head.
+- Pin Dear ImGui to a tag of the docking branch, such as `v1.91.8-docking`, rather than tracking that branch's head. The 1.92 line reworked the font atlas API, so font code written against one line does not build against the other.
 - A full-width invisible button used as a row hit region must be preceded by `SetNextItemAllowOverlap()`, or the controls drawn over it never receive the hover.
 - Any list whose labels come from device data can repeat, since two devices may name their channels identically; wrap each entry in `PushID` with its index or global id, never rely on the label as the ID.
 
@@ -68,14 +66,16 @@ There is no application-shell library. Window creation, the frame loop, DPI, fon
 
 ## Native dialogs
 
-- File dialogs block the calling thread. They are invoked from the frame loop between frames, with the busy dialog already requested so the next frame shows it.
+- A modal popup's contents are not drawn on the frame it opens, and the busy dialog may be needed for only one frame. Draw its dim, box and text on the foreground draw list, and keep the modal popup only to block input.
+- File dialogs block the calling thread. They are invoked from the frame loop between frames, with the busy dialog already requested so the next frame shows it. Drawing pauses while the dialog is open, which the Configuration page allows; the readers keep filling their buffers, so the charts catch up on the first frame after it closes.
 
 ## Plotting
 
-- Every plot is created with the flags that disable title, legend, menus, box select, mouse-position text and crosshairs, and with axes that disable menus, highlighting and user input. Limits are set every frame with the always condition.
-- The cursor line, marker, readout and peak label are drawn into the plot's draw list. That draw list is not clipped to the plot area by itself: wrap such drawing in `PushPlotClipRect` and `PopPlotClipRect`, or a marker whose value lies outside the fixed axis range lands on the axis labels.
-- With `ImPlotFlags_NoInputs` set, ImPlot skips its input update and `IsPlotHovered()` is always false. Decide hover yourself from the mouse position against `GetPlotPos()` and `GetPlotSize()`, combined with the window being hovered; `GetPlotMousePos()` still converts correctly.
-- Plot colours come from the theme tokens through the plot style stack, pushed and popped around each plot.
+- Charts are drawn with Dear ImGui's own draw lists, not a plotting library. The chart component's rules — no interaction, axis limits supplied every frame, round tick values, fixed end labels, the cursor snapping to the decimated series — are a few hundred lines to draw directly, and a plotting library's own interaction, legends and tick choice would each have to be disabled or overridden.
+- Reserve the chart's rectangle with an invisible item so layout and hover work as for any widget, then draw background, grid, frame, axis labels, trace, cursor, readout and peak label into the window draw list with the plot area as the coordinate frame.
+- Wrap everything drawn over the plot area in `PushClipRect` and `PopClipRect` for that area, or a marker whose value lies outside the fixed axis range lands on the axis labels.
+- Decide hover from the mouse position against the plot rectangle, combined with `IsItemHovered()` on the reserved item, so a popup or dialog over the chart suppresses the cursor.
+- Every colour comes from the theme tokens at draw time, so a theme switch needs nothing but the next frame.
 
 ## Icon
 
@@ -84,7 +84,8 @@ There is no application-shell library. Window creation, the frame loop, DPI, fon
 
 ## Glyphs, scale and fonts
 
-- Glyphs are drawn into the window draw list from the shapes on the glyph sheet, scaled to the row height.
+- Glyphs are drawn into the window draw list from the shapes on the glyph sheet, at the sizes and minimum stroke width the shell gives, times the DPI factor, and centred vertically in the row.
+- Only Roboto Medium ships, so there is no bold face; text the wireframes draw heavier, such as panel titles, uses the same face.
 - Dear ImGui's rasterizer size is the font's ascent-to-descent height, not the em size the shell's base text size names. Convert with the face's own `hhea` metrics, `(ascent - descent) / unitsPerEm`, which for the shipped Roboto Medium is 2400/2048, and pass the larger number; skip the conversion and every glyph comes out about fifteen per cent small. A negative size asks stb_truetype for an em size directly, but `AddFont` asserts that the size is positive, so that is not a way out. Derive the factor rather than writing a number that looks close, or the two stacks drift apart again.
 - The DPI factor is read from the primary monitor at start-up and from the window's monitor on a content-scale change; the style is re-applied with it.
 - Roboto Medium is already in the pinned ImGui source tree under `misc/fonts`, so no extra dependency is needed. CMake reads the TTF at configure time and writes it as a byte array into a generated header; the application adds it with `AddFontFromMemoryTTF` at the base size times the DPI factor, with the atlas told not to own the data, and re-adds it when the DPI changes. Do not use `AddFontDefault`: ImGui's built-in ProggyClean is a 13-pixel bitmap design and blurs at any other size, which reads as a fuzzy, pixelated interface.
@@ -95,6 +96,7 @@ There is no application-shell library. Window creation, the frame loop, DPI, fon
 
 ## Validation
 
+- The shipped application carries no test hook, so the interactive tier runs in a harness built outside the implementation's tree: a second executable compiling the same sources, with the windowing, graphics and file-dialog calls it needs to control redirected through a force-included header. Nothing in the harness is committed with the implementation.
 - Dear ImGui takes all of its input from the `ImGuiIO` structure, and the windowing backend does nothing but fill it. The walkthrough's interactive steps are therefore driven by adding mouse position, mouse button and key events to that structure and running frames, with no input from the operating system and without moving the machine's pointer. Hit testing, hover, the active item, dragging and keyboard navigation are the library's own code and behave exactly as they do under a real mouse; only the backend's translation of platform callbacks is skipped. The backend re-reads the real pointer while preparing a frame, but does so only when the window is focused, so an injected position survives precisely when the window is hidden or in the background, which is how this tier runs. Drive it against a focused window and the two fight.
 - Captures are read back from the framebuffer once the frame is rendered, never from the screen, so the window needs neither focus nor visibility. Create it with the visibility hint off and the whole tier runs unattended; rendering into an offscreen framebuffer object removes any dependence on the window being composited at all.
 - The pointer shape the interface asks for is readable with `ImGui::GetMouseCursor()`, so a row or splitter that leaves the wrong cursor set is caught like any other wrong value rather than by eye. It is reset at the start of every frame and filled as widgets are submitted, so it is read after the frame's contents and before the next frame begins.
