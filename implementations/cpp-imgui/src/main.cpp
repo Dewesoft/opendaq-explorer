@@ -45,6 +45,7 @@ struct Shell
     App* app = nullptr;
     bool inFrame = false;
     bool fontsDirty = false;
+    float rasterDensity = 1.0f;
     double geometryChangedAt = -1.0;
     bool maximized = false;
     int restoreX = 0, restoreY = 0, restoreW = 0, restoreH = 0;
@@ -105,6 +106,7 @@ void buildFonts()
     cfg.FontDataOwnedByAtlas = false;
     cfg.OversampleH = 2;
     cfg.OversampleV = 2;
+    cfg.RasterizerDensity = gShell.rasterDensity;
     void* data = const_cast<unsigned char*>(embedded::font_roboto_medium);
     const int dataSize = static_cast<int>(sizeof embedded::font_roboto_medium);
     ImFont* base = io.Fonts->AddFontFromMemoryTTF(data, dataSize, theme::pt(kBaseTextSize) * factor, &cfg, ranges.Data);
@@ -152,11 +154,27 @@ void setIcon(GLFWwindow* window)
         stbi_image_free(px);
 }
 
-float windowScale(GLFWwindow* window)
+// On macOS and Wayland window coordinates are already points, backed by a denser framebuffer.
+bool coordinatesArePoints()
+{
+    const int platform = glfwGetPlatform();
+    return platform == GLFW_PLATFORM_COCOA || platform == GLFW_PLATFORM_WAYLAND;
+}
+
+void applyContentScale(float scale)
+{
+    if (scale <= 0.0f)
+        scale = 1.0f;
+    const bool points = coordinatesArePoints();
+    theme::setDpi(points ? 1.0f : scale);
+    gShell.rasterDensity = points ? scale : 1.0f;
+}
+
+void applyWindowContentScale(GLFWwindow* window)
 {
     float sx = 1.0f, sy = 1.0f;
     glfwGetWindowContentScale(window, &sx, &sy);
-    return sx > 0.0f ? sx : 1.0f;
+    applyContentScale(sx);
 }
 
 void applySizeLimits(GLFWwindow* window)
@@ -227,7 +245,8 @@ bool placeOnDisplay(long long px, long long py, int& outX, int& outY)
     for (int i = 0; i < count; ++i)
     {
         float sx = 1.0f, sy = 1.0f;
-        glfwGetMonitorContentScale(monitors[i], &sx, &sy);
+        if (!coordinatesArePoints())
+            glfwGetMonitorContentScale(monitors[i], &sx, &sy);
         int mx, my, mw, mh;
         glfwGetMonitorWorkarea(monitors[i], &mx, &my, &mw, &mh);
         const int x = static_cast<int>(std::lround(px * sx));
@@ -276,7 +295,7 @@ int main()
     GLFWmonitor* primary = glfwGetPrimaryMonitor();
     float primaryScale = 1.0f, unused = 1.0f;
     glfwGetMonitorContentScale(primary, &primaryScale, &unused);
-    theme::setDpi(primaryScale);
+    applyContentScale(primaryScale);
 
     app.start();
     Settings& s = app.settings();
@@ -312,7 +331,7 @@ int main()
         glfwGetWindowSize(window, &ww, &wh);
         glfwSetWindowPos(window, mx + (mw - ww) / 2, my + (mh - wh) / 2);
     }
-    theme::setDpi(windowScale(window));
+    applyWindowContentScale(window);
     applySizeLimits(window);
     trackRestoreGeometry(window);
 
@@ -330,7 +349,7 @@ int main()
     theme::applyStyle();
 
     glfwSetWindowContentScaleCallback(window, [](GLFWwindow* w, float scale, float) {
-        theme::setDpi(scale);
+        applyContentScale(scale);
         applySizeLimits(w);
         gShell.fontsDirty = true;
     });
