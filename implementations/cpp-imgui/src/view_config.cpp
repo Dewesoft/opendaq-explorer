@@ -392,13 +392,13 @@ void App::drawPropertyEditor()
     const bool locked = n && toolbar_.locked;
     const bool reconnecting = n && toolbar_.reconnecting;
     if (viewOnly)
-        header += " — view only";
+        header += " (view only)";
     else if (locked)
-        header += " — locked";
+        header += " (locked)";
     if (reconnecting)
-        header += " — reconnecting";
+        header += " (reconnecting)";
     if (n && liveUpdatesUnavailable_)
-        header += " — live updates unavailable";
+        header += " (live updates unavailable)";
     ui::text(Tok::Text, header);
 
     ImGui::PushStyleColor(ImGuiCol_ChildBg, theme::colorV(Tok::Panel));

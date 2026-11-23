@@ -1,4 +1,4 @@
-# openDAQ Explorer — Python and wxPython
+# openDAQ Explorer in Python with wxPython
 
 An implementation of [openDAQ Explorer](../../docs/README.md) in Python with wxPython, built from the specification in [`../../docs/`](../../docs/README.md) and the stack guide [`../../guides/python-wx.md`](../../guides/python-wx.md).
 
@@ -45,7 +45,7 @@ The settings store is a `wx.FileConfig` text file named `settings.ini` in a fold
 | macOS | `~/Library/Application Support/openDAQ/Explorer/settings.ini` |
 | Linux | `$XDG_CONFIG_HOME/openDAQ/Explorer/settings.ini`, or `~/.config/openDAQ/Explorer/settings.ini` when the variable is unset |
 
-The directory is resolved from those variables rather than asked of the platform, so setting `APPDATA` (or `XDG_CONFIG_HOME`) for one process relocates its store. Keys are the ones in the [persistence page](../../docs/04-architecture/06-persistence.md): `window/x` is entry `x` in group `[window]`. A list is stored one element per entry with an index suffix, `connected_0`, `connected_1` and so on. Path keys use the unit separator (U+001F) between segments and the record separator (U+001E) before a collision ordinal. Instance-section entries read `<host global id>=<fraction>,<fraction>,…`. Window position and size are stored in points, converted with the scale factor of the display the window is on. Writes go to a temporary file in the same folder that is then renamed over the store.
+The application resolves the directory from those variables itself and does not ask the platform for it, so setting `APPDATA` (or `XDG_CONFIG_HOME`) for one process relocates its store. Keys are the ones in the [persistence page](../../docs/04-architecture/06-persistence.md): `window/x` is entry `x` in group `[window]`. A list is stored one element per entry with an index suffix, `connected_0`, `connected_1` and so on. Path keys use the unit separator (U+001F) between segments and the record separator (U+001E) before a collision ordinal. Instance-section entries read `<host global id>=<fraction>,<fraction>,…`. Window position and size are stored in points, converted with the scale factor of the display the window is on. Writes go to a temporary file in the same folder that is then renamed over the store.
 
 ## Dependencies and licences
 
@@ -78,5 +78,5 @@ Each records an underspecified point and the reading chosen.
 - **The Status button has a fixed width and ellipsises a long message.** Its full text is one click away on the Info dialog's Statuses tab, as the ellipsis rule allows; a button sized to the message would push the toolbar onto further rows.
 - **The error dialog's text area is a painted, wrapping text view.** A native multi-line edit cannot take the theme's colours; the Copy button copies the whole text and a right-click copies it too, but the text cannot be partly selected.
 - **The Device info tab leaves out the object-valued info properties** (server capabilities, configuration connection info, active client connections); the Connections tab shows the capabilities and statuses they hold.
-- **A core event whose name cannot be read is treated as a refresh trigger,** so it is acted on rather than dropped.
+- **A core event whose name cannot be read is treated as a refresh trigger,** so it is acted on and never dropped.
 - **The executable does not carry the application icon.** The application is started through uv's launcher, whose icon is uv's, and nothing in a uv-managed project can change it. The window and the task bar show the shipped icon.

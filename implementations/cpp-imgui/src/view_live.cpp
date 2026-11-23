@@ -85,7 +85,7 @@ void App::drawPortRow(const Node& port)
                                         theme::color(missing ? Tok::ErrText : Tok::Text),
                                         ui::ellipsize(port.name, labelW - theme::pt(6)).c_str());
     ImGui::SameLine();
-    std::string current = "— (not connected)";
+    std::string current = "(not connected)";
     if (port.portConnected)
     {
         current = "(current)";
@@ -113,7 +113,7 @@ void App::drawPortRow(const Node& port)
                  },
                  seed);
         };
-        if (ImGui::Selectable("— (not connected)", !port.portConnected) && port.portConnected)
+        if (ImGui::Selectable("(not connected)", !port.portConnected) && port.portConnected)
             connect(nullptr);
         for (size_t i = 0; i < model_.valueSignals.size(); ++i)
         {

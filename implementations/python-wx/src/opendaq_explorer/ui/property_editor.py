@@ -149,13 +149,13 @@ class PropertyEditor(Box):
         header = "Properties"
         if node is not None and node.kind not in ("folder", "signal"):
             if view_only:
-                header = "Properties — view only"
+                header = "Properties (view only)"
             elif locked:
-                header = "Properties — locked"
+                header = "Properties (locked)"
             if reconnecting:
-                header += " — reconnecting"
+                header += " (reconnecting)"
             if not c.live_updates_ok:
-                header += " — live updates unavailable"
+                header += " (live updates unavailable)"
         self.header.set(header, "Text")
         if node is None:
             text = "Select a component" if c.roots else ""
