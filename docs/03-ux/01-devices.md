@@ -1,4 +1,4 @@
-# 03 UX — Devices tab
+# 03 UX: Devices tab
 
 Requirement area: `REQ-DEV`
 
@@ -12,7 +12,7 @@ The Devices tab is where the user finds devices and connects to them. Everything
 
 **REQ-DEV-02** Each row shows, left to right: the state glyph, the device name in Text, an optional state text in TextDim, the connection string in TextDim, and a right-aligned button reading Connect or Disconnect. The name and connection string are separate elements so identity and address read as two things. Long names and strings are ellipsised so the button is always fully visible.
 
-**REQ-DEV-03** The state glyph is Connected, Disconnected, Reconnecting or Unreachable from the glyph sheet. Hovering it shows a tooltip with the state name and, for Unreachable, the last error message and that clicking it retries now.
+**REQ-DEV-03** The state glyph is Connected, Disconnected, Reconnecting or Unreachable from the glyph sheet. Hovering it shows a tooltip with the state name and, for Unreachable, the last error message and that clicking it retries now. A row whose operation is in flight has no glyph of its own: while Connecting it shows the Disconnected glyph and while Disconnecting the Connected one, and its tooltip and state text name the operation.
 
 **REQ-DEV-04** The state text is empty for Connected and Disconnected, "Connecting…" or "Disconnecting…" while an operation is in flight, "Reconnecting…" while the SDK is restoring a lost connection, "Unreachable, retrying in N s" while the application waits to retry, and "view only" appended in TextDim for a connected device that cannot be configured.
 
@@ -91,7 +91,7 @@ stateDiagram-v2
 
 **REQ-DEV-25** A device whose configuration status becomes "Unrecoverable", or whose automatic connection attempt fails, is shown as Unreachable and scheduled for a retry. Retries back off on the schedule defined in the session page, and each is a full connect attempt. The row counts down to the next attempt. Retrying stops on success or when the user clicks Disconnect, which returns the row to Disconnected.
 
-**REQ-DEV-26** An Unreachable row's button reads Disconnect, so a device can always be stopped from retrying; a row is never left retrying with no way out. Clicking that row's state glyph retries immediately and resets the backoff to its first interval. That click is an automatic attempt and not a manual one: should it fail, the row stays Unreachable on a fresh schedule and no error dialog opens. The countdown is information, not a control.
+**REQ-DEV-26** An Unreachable row's button reads Disconnect, so a device can always be stopped from retrying; a row is never left retrying with no way out. Clicking that row's state glyph retries immediately and resets the backoff to its first interval. That click is an automatic attempt and not a manual one: should it fail, the row stays Unreachable on a fresh schedule and no error dialog opens. The countdown itself is display only.
 
 **REQ-DEV-27** A streaming status of "Removed" is not a device-level loss and does not change the row state. It concerns a single streaming source, and the signals it carried show their own placeholder in the charts.
 

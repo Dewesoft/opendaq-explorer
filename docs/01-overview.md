@@ -4,7 +4,7 @@
 
 openDAQ Explorer connects to openDAQ devices on the network, shows what they expose, lets the user change their configuration, and displays their signals live. It is the application a test engineer opens to check that a device is there, is set up correctly, and is producing sensible data.
 
-It also exists to demonstrate two things. First, that openDAQ is simple enough that a complete tool for it fits in a small application. Second, that a sufficiently precise specification lets an AI assistant produce that application, in any of several stacks, in one sitting. The specification is therefore written so that nothing about the application is left to interpretation, while still saying nothing about how it is implemented.
+It also exists to demonstrate that openDAQ is simple enough that a complete tool for it fits in a small application, and that a sufficiently precise specification lets an AI assistant produce that application, in any of several stacks, in one sitting. The specification is therefore written so that nothing about the application is left to interpretation, while still saying nothing about how it is implemented.
 
 ## The application in one paragraph
 

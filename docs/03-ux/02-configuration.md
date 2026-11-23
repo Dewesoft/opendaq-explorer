@@ -1,14 +1,14 @@
-# 03 UX — Configuration tab
+# 03 UX: Configuration tab
 
 Requirement areas: `REQ-CFG` (layout and toolbar), `REQ-TREE-UX` (device tree), `REQ-PROP-UX` (property editor), `REQ-PREV` (instances and previews)
 
-The Configuration tab is the workbench. It shows every connected device as a tree, the properties of whatever is selected, and a live preview of the selected component's signals. A toolbar above the three columns acts on the selection. Everything shown is read from the device and re-read whenever the device reports a change, so what the user sees is always what the device holds.
+The Configuration tab shows every connected device as a tree, the properties of whatever is selected, and a live preview of the selected component's signals. A toolbar above the three columns acts on the selection. Everything shown is read from the device and re-read whenever the device reports a change, so what the user sees is always what the device holds.
 
 ## Layout
 
 ![Configuration tab wireframe](../figures/wire-configuration.svg)
 
-**REQ-CFG-01** The tab is a toolbar over three columns separated by two splitters. The default column ratio is 1:2:2 and the positions persist.
+**REQ-CFG-01** The tab is a toolbar over three columns separated by two splitters. The default column ratio is 1:2:2 and the positions persist. The first column is titled "Device tree"; the titles of the other two are given with the property editor and the previews below.
 
 **REQ-CFG-02** The toolbar has three groups, separated by vertical Separator lines, wrapping to a second row when the window is too narrow for one. The first two act on the device that owns the selected node, or on the node itself when a device is selected: first the operation mode combo and the Lock toggle; then the actions that change or persist the device tree, Add function block, Remove function block, Load and Save. The third acts on the selected component: the Active toggle, Info and Status. The first group is what stays usable on a locked device, which is why it stands apart from the rest.
 
@@ -43,6 +43,7 @@ Device
 │     ├─ Function block            (hosted by the channel)
 │     │  ├─ Input port
 │     │  └─ Signal                 (output)
+│     ├─ Input port                (the channel's own, when it has any)
 │     └─ Signal                    (output)
 ├─ Function blocks                 (folder)
 │  └─ Function block
@@ -58,7 +59,7 @@ The Channels, Function blocks and Signals folders are the application's own grou
 
 **REQ-TREE-UX-02** Each row shows, left to right: the disclosure triangle for nodes with children, a status dot for channels, function blocks, input ports and signals, the node glyph, and the name. Device names are drawn in Accent. A device that is not in the Connected state shows its state glyph after its name, and its subtree is drawn in TextDisabled.
 
-**REQ-TREE-UX-03** The status dot is DotRed when any status of the component has the value Error, DotOrange when any has Warning, otherwise DotGreen when the component is active and DotGrey when it is not. Its tooltip names the status and message that set the colour.
+**REQ-TREE-UX-03** The status dot is DotRed when any status of the component has the value Error, DotOrange when any has Warning, otherwise DotGreen when the component is active and DotGrey when it is not. Its tooltip names the status and message that set the colour, as the status's name, a colon and its message, or its value when it has no message. When no status set the colour the tooltip reads "Active" or "Inactive".
 
 **REQ-TREE-UX-04** Clicking a row selects it. Selection is highlighted with a translucent Accent band across the full row width regardless of indentation, so the Accent-coloured device names and disclosure triangles stay visible on it. Clicking the triangle toggles expansion without changing the selection. Double-clicking a row toggles its expansion.
 
@@ -66,11 +67,11 @@ The Channels, Function blocks and Signals folders are the application's own grou
 
 **REQ-TREE-UX-06** After every refresh the previously selected node is re-selected by the shared selection identity. If nothing matches, the selection is cleared and the other columns show their empty states. Re-selecting never changes expansion: a selected node inside a collapsed ancestor stays hidden until the user expands it.
 
-**REQ-TREE-UX-07** Selecting a node loads its properties in the editor, rebuilds the instances column for it, and publishes the shared selection identity. Selecting a folder or a signal loads no form: the editor shows "Folders have no properties" or "Signals have no properties". A signal's data is what matters about it, and that is in the preview.
+**REQ-TREE-UX-07** Selecting a node loads its properties in the editor, rebuilds the instances column for it, and publishes the shared selection identity. Selecting a folder or a signal loads no form: the editor shows "Folders have no properties" or "Signals have no properties". A signal's data is shown in the preview.
 
 ## Property editor
 
-**REQ-PROP-UX-01** The header reads "Properties" for a normal component, "Properties — view only" when the owning device is view-only, and "Properties — locked" when the owning device is locked. In the last two cases every field is rendered read-only.
+**REQ-PROP-UX-01** The header reads "Properties" for a normal component, "Properties (view only)" when the owning device is view-only, and "Properties (locked)" when the owning device is locked. In the last two cases every field is rendered read-only.
 
 **REQ-PROP-UX-02** The body is a scrolling two-column form: a label column of fixed width and a field column that stretches. Rows are the component's visible properties in the device's order. When the visible set is empty the editor falls back to all properties, still omitting any that report themselves not visible, at every level of nesting.
 
@@ -96,7 +97,7 @@ The Channels, Function blocks and Signals folders are the application's own grou
 
 **REQ-PROP-UX-05** Numeric and text fields commit on Enter and on losing focus, never per keystroke. While a field is being edited it shows the user's text; every other field shows the live value. A refresh never replaces the text of the field being edited.
 
-**REQ-PROP-UX-06** A write runs on the worker with the row's field in its busy state. On success the field shows the value re-read from the device. On failure the field returns to the live value and the device's message appears in ErrText beneath the row until the field is next edited or the row is refreshed. A value clamped to min or max before writing is not a failure: the clamped value is written and the note saying so appears beneath the row in WarnText, clearing under the same rule.
+**REQ-PROP-UX-06** A write runs on the worker with the row's field in its busy state. On success the field shows the value re-read from the device. On failure the field returns to the live value and the device's message appears in ErrText beneath the row until the field is next edited or the device reports a value for the property other than the one it held when the write completed. A value clamped to min or max before writing is not a failure: the clamped value is written and the note saying so appears beneath the row in WarnText, clearing under the same rule, so the clamped value arriving from the device does not clear it.
 
 **REQ-PROP-UX-07** A property that is read-only, or whose device is view-only or locked, renders read-only: ReadOnlyText on Field, no hover, no edit. Read-only differs visibly from disabled.
 
@@ -112,7 +113,7 @@ The Channels, Function blocks and Signals folders are the application's own grou
 
 The third column depends on what is selected. For an instance host it manages the host's child instances, each with its own preview. For anything else it previews the component's own signals.
 
-**REQ-PREV-01** The column has a title bar and a body. For an instance host the title reads "Instances & Previews" and the bar holds a "+ Add instance" button. For everything else the title reads "Preview" and there is no button. Only a function block is ever an instance host. A channel is never treated as one, and neither is a device: a device also offers function block types and holds function blocks, but those are the device's own, managed by the toolbar, not instances of a host. While a node is selected the column carries the History control of the charts page beneath its title bar and above the body, one value for every chart in the column.
+**REQ-PREV-01** The column has a title bar and a body. For an instance host the title reads "Instances & Previews" and the bar holds a "+ Add instance" button. For everything else the title reads "Preview" and there is no button. Only a function block is ever an instance host. A channel is never treated as one, and neither is a device: a device also offers function block types and holds function blocks, but those are the device's own, managed by the toolbar, not instances of a host. While a component is selected the column carries the History control of the charts page beneath its title bar and above the body, one value for every chart in the column. A folder is not a component: with one selected the column is empty and carries no control.
 
 **REQ-PREV-02** For an instance host the body is a vertical stack of one section per child instance, in the device's order, separated by splitters so the user can resize them. Their positions persist per instance host and are restored when that host is selected again. Each section has a title bar with the instance name and, when more than one instance exists, a remove button "✕" at its right end. The last remaining instance has no remove button.
 
@@ -120,9 +121,9 @@ The third column depends on what is selected. For an instance host it manages th
 
 **REQ-PREV-04** "+ Add instance" adds a child of the sole available type directly, or opens the type picker when several exist, on the worker with the button busy. "✕" asks for confirmation naming the instance, then removes it on the worker.
 
-**REQ-PREV-05** Each section, and the single panel for a non-host, is a preview panel. For a function block, including an instance, it starts with one row per input port: the port name, in ErrText when the port requires a signal and has none, and a combo. The combo lists "— (not connected)" followed by every value signal of every connected device, labelled "<owner> / <signal>" with the owner the nearest channel, function block or device above the signal; a label that would still repeat is prefixed with the device name, so no two entries read alike. Hovering an entry shows the signal's global id. A port connected to a signal outside the list shows it as "(current)".
+**REQ-PREV-05** Each section, and the single panel for a non-host, is a preview panel. For a function block, including an instance, it starts with one row per input port: the port name, in ErrText when the port requires a signal and has none, and a combo. The combo lists "(not connected)" followed by every value signal of every connected device, labelled "<owner> / <signal>" with the owner the nearest channel, function block or device above the signal; a label that would still repeat is prefixed with the device name, so no two entries read alike. Hovering an entry shows the signal's global id. A port connected to a signal outside the list shows it as "(current)".
 
-**REQ-PREV-06** Choosing a signal connects it to the port on the worker; choosing "— (not connected)" disconnects. A failure opens the error dialog. The function block's new output signals appear below on the refresh the connection triggers.
+**REQ-PREV-06** Choosing a signal connects it to the port on the worker; choosing "(not connected)" disconnects. A failure opens the error dialog. The function block's new output signals appear below on the refresh the connection triggers.
 
 **REQ-PREV-07** Below the port rows the panel shows one chart per output signal of the component, collected recursively through channels, function blocks and sub-devices, stacked vertically and sharing the height equally. When the selected component is itself a signal, the panel shows that one signal. Domain signals are never shown. Each chart is the chart component; a signal that cannot be charted as a time series shows its last value in value mode.
 
@@ -134,7 +135,7 @@ The third column depends on what is selected. For an instance host it manages th
 
 **REQ-CFG-12** When the selected component disappears, the toolbar returns to its nothing-selected state, the editor and the column show their empty states, and the tree selection is cleared. Nothing keeps showing data for a component that no longer exists.
 
-**REQ-CFG-13** When the device owning the selection is Reconnecting, the toolbar and editor are disabled, the editor header gains "— reconnecting", and the preview charts show "Connection lost, reconnecting…" while keeping their readers. When the device is Connected again everything re-enables without the user acting.
+**REQ-CFG-13** When the device owning the selection is Reconnecting, the toolbar and editor are disabled, the editor header gains "(reconnecting)", and the preview charts show "Connection lost, reconnecting…" while keeping their readers. When the device is Connected again everything re-enables without the user acting.
 
 **REQ-CFG-14** When the selection's device becomes view-only or locked, or stops being either, the header, the fields and the toolbar update on the next refresh.
 
@@ -147,4 +148,4 @@ The third column depends on what is selected. For an instance host it manages th
 | Folder selected | Tree | Folder name, "Folders have no properties" | Empty |
 | Signal selected | Tree | "Signals have no properties" | The signal's chart |
 | Component with no signals selected | Tree | Form | "This component has no signals" |
-| Selected device reconnecting | Subtree dimmed | Disabled, header "— reconnecting" | Charts with the connection-lost placeholder |
+| Selected device reconnecting | Subtree dimmed | Disabled, header "(reconnecting)" | Charts with the connection-lost placeholder |

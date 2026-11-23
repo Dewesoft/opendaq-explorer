@@ -1,4 +1,4 @@
-# 04 Architecture — Layers and threading contract
+# 04 Architecture: Layers and threading contract
 
 Requirement area: `REQ-ARCH`
 
@@ -32,7 +32,7 @@ flowchart TB
 
 **REQ-ARCH-02** Models are plain data: node lists, property rows, sample buffers, identities. They hold references to SDK objects so the services can act on them, but nothing else reads through those references except a refresh.
 
-**REQ-ARCH-03** Services own the SDK instance, the worker, the readers and the settings store. Every SDK mutation is a command sent to the session and executed on the worker. Every SDK read for display happens inside a refresh, on the interface thread, guarded.
+**REQ-ARCH-03** Services own the SDK instance, the worker, the readers and the settings store. Every SDK mutation is a command sent to the session and executed on the worker. Every SDK read for display happens inside a refresh, or inside the selection-change operation the change-tracking page defines, on the interface thread, guarded.
 
 **REQ-ARCH-04** Views notify each other only through models: the shared selection identity, the device registry, and the dirty flags. No view calls another view.
 
@@ -60,9 +60,9 @@ Five kinds of thread exist.
 
 ## Concurrency on the instance
 
-**REQ-ARCH-10** Display reads never overlap a mutation. What waits is a refresh, meaning a read of the object graph; drawing from state the application already holds never waits and never stops, so a view fed by the device registry keeps painting throughout a start-up that occupies the worker from the first frame. A refresh requested while a command is executing on the worker waits for the command to complete, and the completion itself requests a refresh, so nothing is lost by waiting. Every SDK call is still guarded: a failing read keeps the previous cached value and never aborts the refresh; a failing mutation is reported through the error surface.
+**REQ-ARCH-10** Display reads never overlap a mutation. What waits is a refresh, meaning a read of the object graph; drawing from state the application already holds never waits and never stops, so a view fed by the device registry keeps painting throughout a start-up that occupies the worker from the first frame. A refresh requested while a command is executing on the worker waits for the command to complete, and the completion itself requests a refresh, so nothing is lost by waiting. Every SDK call is still guarded: a failing read keeps the previous cached value and never aborts the refresh; a failing mutation is reported through the error surface. A read that fails on a Connected device opens the error dialog titled "Reading from the device failed" the first time its message occurs and not again while the same message repeats, so a property that always fails to read does not reopen the dialog on every refresh.
 
-The SDK serialises reads against mutations internally, so a read issued during a mutation blocks for the mutation's whole duration and can deadlock against it. Waiting costs nothing the completion would not have caused anyway.
+The SDK serialises reads against mutations internally, so a read issued during a mutation blocks for the mutation's whole duration and can deadlock against it.
 
 ## Lifetime and shutdown
 

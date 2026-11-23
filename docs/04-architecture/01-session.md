@@ -1,4 +1,4 @@
-# 04 Architecture — Session
+# 04 Architecture: Session
 
 Requirement area: `REQ-SESS`
 

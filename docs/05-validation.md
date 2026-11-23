@@ -30,7 +30,7 @@ Between them the test devices expose properties of type bool, int, float, string
 
 ---
 
-# Tier 1 — Static
+# Tier 1: Static
 
 No build and no run. Reading the tree, mostly with a search tool.
 
@@ -70,7 +70,7 @@ Checks REQ-SHELL-06, REQ-SHELL-11.
 
 ---
 
-# Tier 2 — Headless
+# Tier 2: Headless
 
 Seeded settings, launch, capture, close. No interaction.
 
@@ -96,7 +96,7 @@ Checks REQ-PERSIST-01, REQ-PERSIST-02, REQ-PERSIST-03, REQ-PERSIST-04, REQ-PERSI
 
 ---
 
-# Tier 3 — Interactive
+# Tier 3: Interactive
 
 ## V-01 First launch
 
@@ -158,7 +158,7 @@ With `RefDev0` selected click Add function block, choose Statistics, accept. The
 
 Click "+ Add instance". The reference module allows one nested block, so the error dialog opens with its message and the single Trigger stays, without a "✕" because it is the last one. Checks REQ-PREV-02, REQ-PREV-04, REQ-SHELL-20.
 
-In the first instance's port combo choose `RefCh1 / AI1`. The chart continues; the label reads the new source. Choose "— (not connected)": the Trigger's input port declares that it requires a signal, so its name turns to ErrText. Checks REQ-PREV-05, REQ-PREV-06.
+In the first instance's port combo choose `RefCh1 / AI1`. The chart continues; the label reads the new source. Choose "(not connected)": the Trigger's input port declares that it requires a signal, so its name turns to ErrText. Checks REQ-PREV-05, REQ-PREV-06.
 
 Add a StructDecoder block and connect its input to `AI0`, whose samples are not structs. The block reports ComponentStatus Error with the message "Failed to configure output signals: Invalid sample type", alongside a second status named InputStatus. Its tree dot turns DotRed with a tooltip naming the status and message that set the colour, and the Status button reads "Status: Failed to configure output signals: Invalid sample type" drawn in the Err pair, the message coming from ComponentStatus because that is the primary status when present. Click it: the Info dialog opens on its Statuses tab with each value in its severity tone. This is the only way the test devices produce a non-Ok status. Checks REQ-SHELL-09, REQ-TREE-UX-03, REQ-CFG-11.
 
@@ -172,7 +172,7 @@ Connect this application to the helper server with its `daq.nd://` string. A dev
 
 ## V-09 Operation mode and lock
 
-Select `RefDev0`, click Lock. The toggle reads "Unlock" in the Warn pair, the editor header reads "Properties — locked", and every field is read-only, all of it applied on the refresh that followed the write. The mode combo still works. Click Unlock; everything re-enables. Checks REQ-CFG-05, REQ-CFG-03, REQ-CFG-14, REQ-PROP-UX-01.
+Select `RefDev0`, click Lock. The toggle reads "Unlock" in the Warn pair, the editor header reads "Properties (locked)", and every field is read-only, all of it applied on the refresh that followed the write. The mode combo still works. Click Unlock; everything re-enables. Checks REQ-CFG-05, REQ-CFG-03, REQ-CFG-14, REQ-PROP-UX-01.
 
 ## V-10 Save and load
 
@@ -198,7 +198,7 @@ Switch the theme combo to Light. Every surface, chart, glyph and status colour c
 
 ## V-13 Connection loss
 
-Connect to the helper server with its `daq.nd://` string, then stop the helper. The transport matters: a device reached over OPC UA reports no connection statuses at all, its status container staying empty even after the server dies, so REQ-SESS-08 has nothing to derive from and this half of the step cannot be run that way. The device row moves to Reconnecting with the orange ring, its state derived from the device's connection status container; the Configuration toolbar and editor for it disable and the header gains "— reconnecting"; its charts keep their readers and draw the connection-lost band over their last content. A streaming status of "Removed" does not change the row state. While it is down, no error dialog opens for the reads the refresh cannot make. Restart the helper on the same port. The row returns to Connected and the charts resume without blanking. Checks REQ-DEV-23, REQ-DEV-24, REQ-DEV-27, REQ-CFG-13, REQ-LIVE-11, REQ-STRM-04, REQ-STRM-07, REQ-CHART-20, REQ-SESS-08.
+Connect to the helper server with its `daq.nd://` string, then stop the helper. Use that string because a device reached over OPC UA reports no connection statuses at all, its status container staying empty even after the server dies, so REQ-SESS-08 has nothing to derive from and this half of the step cannot be run that way. The device row moves to Reconnecting with the orange ring, its state derived from the device's connection status container; the Configuration toolbar and editor for it disable and the header gains "(reconnecting)"; its charts keep their readers and draw the connection-lost band over their last content. A streaming status of "Removed" does not change the row state. While it is down, no error dialog opens for the reads the refresh cannot make. Restart the helper on the same port. The row returns to Connected and the charts resume without blanking. Checks REQ-DEV-23, REQ-DEV-24, REQ-DEV-27, REQ-CFG-13, REQ-LIVE-11, REQ-STRM-04, REQ-STRM-07, REQ-CHART-20, REQ-SESS-08.
 
 The SDK keeps reconnecting for an unbounded time, so the Unreachable path is exercised differently: persist an unreachable address such as `daq://192.0.2.1` and restart. Its row becomes Unreachable with a countdown derived from the scheduled time, the intervals between attempts grow, and hovering its glyph shows the last error. Click its state glyph: the countdown resets and a retry happens at once. Click Disconnect: the countdown stops, the row returns to Disconnected and the address is removed from the persisted list, so the next launch does not try it again. Checks REQ-DEV-25, REQ-DEV-26, REQ-DEV-17, REQ-SESS-10, REQ-SESS-11.
 

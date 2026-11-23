@@ -1,4 +1,4 @@
-# 04 Architecture — Persistence
+# 04 Architecture: Persistence
 
 Requirement area: `REQ-PERSIST`
 
@@ -6,7 +6,7 @@ Everything the application remembers between runs, in one table, with the rule f
 
 ## Location and format
 
-**REQ-PERSIST-01** Settings live in a per-user configuration directory, in a folder named `openDAQ/Explorer`: by default `%APPDATA%` on Windows, `~/Library/Application Support` on macOS, and `$XDG_CONFIG_HOME` or `~/.config` on Linux. An implementation whose settings facility resolves a different per-user location uses that one rather than fighting it. The file format is whatever that facility uses natively; the application depends on the keys and value types below, not on the format. Wherever the store lands, the implementation's README states its exact path on each platform, because the validation walkthrough seeds and clears it and cannot guess where it is.
+**REQ-PERSIST-01** Settings live in a per-user configuration directory, in a folder named `openDAQ/Explorer`: by default `%APPDATA%` on Windows, `~/Library/Application Support` on macOS, and `$XDG_CONFIG_HOME` or `~/.config` on Linux. An implementation whose settings facility resolves a different per-user location uses that one and does not override it. The file format is whatever that facility uses natively; the application depends on the keys and value types below, not on the format. Wherever the store lands, the implementation's README states its exact path on each platform, because the validation walkthrough seeds and clears it and cannot guess where it is.
 
 **REQ-PERSIST-02** Writes are atomic: a reader never sees a partially written file. Where the stack's facility does not guarantee this, the implementation writes to a temporary file and renames.
 
