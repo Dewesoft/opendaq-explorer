@@ -1,4 +1,4 @@
-# Implementation guide — C++ with Dear ImGui
+# Implementation guide: C++ with Dear ImGui
 
 This guide covers only what the specification leaves to the stack. Behaviour, layout and architecture are in [`../docs/`](../docs/README.md) and are not repeated here. Where this guide and the specification disagree, the specification wins.
 
@@ -27,13 +27,14 @@ There is no application-shell library. Window creation, the frame loop, DPI, fon
 
 - Configure, build, run from the build directory. No script is required and none is mandated.
 - On Windows the SDK's runtime and its `modules` directory are copied beside the executable after the build, matching the built configuration. On Linux and macOS the shared libraries are reached through an rpath and only the modules directory is copied. Either way the executable starts as-is.
+- The SDK's Windows installer ships release binaries only. Every configuration of the application then links the release C runtime, through `CMAKE_MSVC_RUNTIME_LIBRARY`, because a Debug build on the debug runtime passes objects across the SDK boundary that the release runtime cannot free. The README records this.
 - The GUI subsystem is used for release builds on Windows so no console appears.
 - Warnings are on for the application's own code and off for fetched sources.
 
 ## SDK pitfalls
 
-- Typed list and dictionary wrappers such as `ListPtr<IArgumentInfo>` do not query the interface of their elements; iterating one whose element is of another type calls through the wrong vtable and corrupts memory. Iterate as `ListPtr<IBaseObject>` and `asPtrOrNull<T>()` every element. A DewesoftX device puts structs into a callable's argument list, which is how this was found.
-- `StreamReader<double, int64_t>` does not refuse a signal it cannot read. On a Binary sample type it copies raw samples at their own stride into the value buffer, and `readWithDomain` on a signal without a domain signal writes past the buffers as well. Check for a domain signal and a numeric scalar sample type before creating any reader. Both found with AddressSanitizer on DewesoftX event-log and variable signals; the crash surfaced later in unrelated threads.
+- Typed list and dictionary wrappers such as `ListPtr<IArgumentInfo>` do not query the interface of their elements; iterating one whose element is of another type calls through the wrong vtable and corrupts memory. Iterate as `ListPtr<IBaseObject>` and `asPtrOrNull<T>()` every element. A DewesoftX device puts structs into a callable's argument list, so the case occurs on real hardware.
+- `StreamReader<double, int64_t>` does not refuse a signal it cannot read. On a Binary sample type it copies raw samples at their own stride into the value buffer, and `readWithDomain` on a signal without a domain signal writes past the buffers as well. Check for a domain signal and a numeric scalar sample type before creating any reader. DewesoftX event-log and variable signals trigger both. AddressSanitizer reports them, and without it the crash surfaces later in unrelated threads.
 - A property with selection values is only index-valued when its value type is Int. Devices also publish String and Float properties with selection values; those store the chosen entry itself, and writing an index to them fails with an error that names the parent object, not the property.
 - Callable properties are commonly marked read-only. That protects the callable object, not the invocation; do not disable the button for it.
 - Some devices deliver callable argument descriptions as structs with `Name` and `Type` fields instead of `IArgumentInfo` objects; decode both.
@@ -43,6 +44,8 @@ There is no application-shell library. Window creation, the frame loop, DPI, fon
 - A stream reader reports nothing available until its first descriptor event has been consumed, and the connection puts that event at the head of the queue the moment the reader is created. `getAvailableCount` counts only as far as the next event, so a loop that reads only when that count is non-zero never reads at all: the event is never consumed, the count never moves off zero, and the chart sits on its placeholder with no error raised anywhere. Call `readWithDomain` unconditionally with a short timeout and treat an Event status as an ordinary outcome rather than a failure.
 - Pin Dear ImGui to a tag of the docking branch, such as `v1.91.8-docking`, rather than tracking that branch's head. The 1.92 line reworked the font atlas API, so font code written against one line does not build against the other.
 - A full-width invisible button used as a row hit region must be preceded by `SetNextItemAllowOverlap()`, or the controls drawn over it never receive the hover.
+- Dear ImGui writes an `imgui.ini` into the working directory unless `io.IniFilename` is set to null. Left on, it breaks the rule that the application writes nothing but its settings file.
+- Dear ImGui closes a popup on Escape only when keyboard navigation is enabled, and enabling it also binds the arrow keys and Space, which the shell's keyboard rule excludes. Leave navigation off and close each popup and dialog on Escape explicitly.
 - Any list whose labels come from device data can repeat, since two devices may name their channels identically; wrap each entry in `PushID` with its index or global id, never rely on the label as the ID.
 
 ## Immediate mode mapping
@@ -62,6 +65,7 @@ There is no application-shell library. Window creation, the frame loop, DPI, fon
 ## Frame pacing
 
 - The loop polls events while any chart wants continuous rendering and otherwise waits for events with no timeout at all. Nothing wakes it on a schedule: the worker, the readers and the core-event handler each post an empty event when they have produced something, which is what the shell's idle rule demands and what its measurement checks.
+- One frame per wake is not enough. Dear ImGui spreads queued input over successive frames and settles hover, tooltips and popups a frame or two after the input that caused them, so a single frame leaves a click half-applied until the next event. Render a short bounded run of frames after every wake, a few hundred milliseconds' worth, then wait again. The run is started by an event and ends by itself, so nothing runs on a schedule.
 - On Windows, moving or resizing the window runs a modal loop inside the windowing library. A refresh callback that renders a frame keeps the window painted during it. That callback must not run while a frame is already in progress; a native file dialog is therefore opened after the frame ends, from the loop, not from inside a button handler.
 
 ## Native dialogs
@@ -71,7 +75,7 @@ There is no application-shell library. Window creation, the frame loop, DPI, fon
 
 ## Plotting
 
-- Charts are drawn with Dear ImGui's own draw lists, not a plotting library. The chart component's rules — no interaction, axis limits supplied every frame, round tick values, fixed end labels, the cursor snapping to the decimated series — are a few hundred lines to draw directly, and a plotting library's own interaction, legends and tick choice would each have to be disabled or overridden.
+- Charts are drawn with Dear ImGui's own draw lists, not a plotting library. The chart component's rules (no interaction, axis limits supplied every frame, round tick values, fixed end labels, the cursor snapping to the decimated series) are a few hundred lines to draw directly, and a plotting library's own interaction, legends and tick choice would each have to be disabled or overridden.
 - Reserve the chart's rectangle with an invisible item so layout and hover work as for any widget, then draw background, grid, frame, axis labels, trace, cursor, readout and peak label into the window draw list with the plot area as the coordinate frame.
 - Wrap everything drawn over the plot area in `PushClipRect` and `PopClipRect` for that area, or a marker whose value lies outside the fixed axis range lands on the axis labels.
 - Decide hover from the mouse position against the plot rectangle, combined with `IsItemHovered()` on the reserved item, so a popup or dialog over the chart suppresses the cursor.
@@ -88,7 +92,7 @@ There is no application-shell library. Window creation, the frame loop, DPI, fon
 - Only Roboto Medium ships, so there is no bold face; text the wireframes draw heavier, such as panel titles, uses the same face.
 - Dear ImGui's rasterizer size is the font's ascent-to-descent height, not the em size the shell's base text size names. Convert with the face's own `hhea` metrics, `(ascent - descent) / unitsPerEm`, which for the shipped Roboto Medium is 2400/2048, and pass the larger number; skip the conversion and every glyph comes out about fifteen per cent small. A negative size asks stb_truetype for an em size directly, but `AddFont` asserts that the size is positive, so that is not a way out. Derive the factor rather than writing a number that looks close, or the two stacks drift apart again.
 - The DPI factor is read from the primary monitor at start-up and from the window's monitor on a content-scale change; the style is re-applied with it.
-- Roboto Medium is already in the pinned ImGui source tree under `misc/fonts`, so no extra dependency is needed. CMake reads the TTF at configure time and writes it as a byte array into a generated header; the application adds it with `AddFontFromMemoryTTF` at the base size times the DPI factor, with the atlas told not to own the data, and re-adds it when the DPI changes. Do not use `AddFontDefault`: ImGui's built-in ProggyClean is a 13-pixel bitmap design and blurs at any other size, which reads as a fuzzy, pixelated interface.
+- Roboto Medium is the repository's [`../assets/fonts/Roboto-Medium.ttf`](../assets/fonts/). Copy it and its licence into the implementation's own `assets/fonts`, and the icon files into `assets/icon`, so the implementation's tree builds on its own. CMake reads the TTF at configure time and writes it as a byte array into a generated header; the application adds it with `AddFontFromMemoryTTF` at the base size times the DPI factor, with the atlas told not to own the data, and re-adds it when the DPI changes. Do not use `AddFontDefault`: ImGui's built-in ProggyClean is a 13-pixel bitmap design and blurs at any other size, which reads as a fuzzy, pixelated interface.
 
 ## Settings
 

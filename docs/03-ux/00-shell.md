@@ -1,4 +1,4 @@
-# 03 UX — Shell
+# 03 UX: Shell
 
 Requirement area: `REQ-SHELL`
 
@@ -12,7 +12,7 @@ The shell is the window that holds the three tabs and everything the tabs share:
 
 **REQ-SHELL-02** On launch the tab that was active when the application last closed is shown. On first launch, Devices is shown.
 
-**REQ-SHELL-03** Window position, size and maximised state are restored on launch. A saved position that lies on no connected display is discarded and the window is centred on the primary display. Negative coordinates are valid positions, since displays to the left of or above the primary one have them.
+**REQ-SHELL-03** Window position, size and maximised state are restored on launch. A saved position that lies on no connected display is discarded and the window is centred on the primary display. Negative coordinates are valid positions, since displays to the left of or above the primary one have them. With nothing saved, the window opens at 1280 by 800 points at the reference scale, centred on the primary display.
 
 **REQ-SHELL-04** The window should not shrink below 1024 by 640 points at the reference scale. Below that the Configuration tab cannot show its three columns legibly.
 
@@ -22,7 +22,7 @@ The shell is the window that holds the three tabs and everything the tabs share:
 
 The theme is a table of named tokens with a dark and a light value each. Every control refers to a token by name and never to a colour, so switching between the two columns changes the whole window at once and nothing can drift between panels. The user picks the column; the application does not read the operating system's preference, because no cross-platform toolkit exposes it reliably and a wrong guess is worse than a default.
 
-**REQ-SHELL-06** Every colour the application draws is one of the tokens in this table, referenced by name, and no other colour literal exists in the application's own code, in either theme. Only what the operating system draws on the application's behalf is outside this rule and is not themed: the window's title bar and resize border, the platform file dialog, the text caret, and the selection highlight inside a text field. Everything else the user sees is the application's own surface and follows the tokens, popups, context menus, tooltips and drop-down lists included — whether the application paints them itself or builds them from the UI library's own popup container. What it must not do is fall back to a platform menu or drop-down whose colours it cannot set.
+**REQ-SHELL-06** Every colour the application draws is one of the tokens in this table, referenced by name, and no other colour literal exists in the application's own code, in either theme. Only what the operating system draws on the application's behalf is outside this rule and is not themed: the window's title bar and resize border, the platform file dialog, the text caret, and the selection highlight inside a text field. Everything else the user sees is the application's own surface and follows the tokens, popups, context menus, tooltips and drop-down lists included, whether the application paints them itself or builds them from the UI library's own popup container. What it must not do is fall back to a platform menu or drop-down whose colours it cannot set.
 
 | Token | Dark | Light | Used for |
 |---|---|---|---|
@@ -80,7 +80,7 @@ The sheet above is the reference for shape. Each glyph is designed in a 48 by 48
 | Expanded, Collapsed | Triangle pointing down, pointing right | Accent | Disclosure state of a tree node or group |
 | Status dot | Small filled circle | DotGreen, DotGrey, DotOrange, DotRed | Component active, inactive, warning, error |
 
-**REQ-SHELL-13** A status dot or state glyph shows a tooltip naming its meaning when hovered, for example "Active", "Warning: overrange", "Reconnecting". The colour alone is not the only channel.
+**REQ-SHELL-13** A status dot or state glyph shows a tooltip naming its meaning when hovered, for example "Active", "ComponentStatus: Overrange", "Reconnecting", so that colour is never the only way to read it.
 
 ## Scale
 
@@ -90,7 +90,7 @@ The sheet above is the reference for shape. Each glyph is designed in a 48 by 48
 
 ## Busy work
 
-Anything that can wait on a device runs off the interface thread. The user sees one of two things while it runs.
+Anything that can wait on a device runs off the interface thread. While it runs the user sees either a busy state on the control that started it or a blocking dialog.
 
 **REQ-SHELL-16** A control that started background work shows a busy state on itself, is disabled until the work finishes, and leaves every other control usable. The busy state is a spinner or an ellipsis in the control's own label; the control does not change size. This is the default for connect, disconnect, rescan, property writes, callable invocations, mode changes, add and remove function block, port connect and active toggle.
 
@@ -106,7 +106,7 @@ Anything that can wait on a device runs off the interface thread. The user sees 
 
 **REQ-SHELL-21** Errors from background work are shown regardless of which tab is active. When several errors arrive before the user dismisses the first, they are shown one after another in order. An error that arrives while another dialog is open waits until that dialog closes, since dialogs never stack.
 
-**REQ-SHELL-22** Inline failures, such as a rejected property write, show the device's own message next to the control that failed, in ErrText, until the control is next edited or the device reports a different value for it. The field returns to the live value at the same time, so the user sees both what the device holds and why the change was refused.
+**REQ-SHELL-22** Inline failures, such as a rejected property write, show the device's own message next to the control that failed, in ErrText, until the control is next edited or the device reports a value for it other than the one it held when the operation completed. A refresh that reads the same value back leaves the message standing; every completed operation is followed by one, so clearing on any refresh would erase the message before it could be read. The field returns to the live value at the same time, so the user sees both what the device holds and why the change was refused.
 
 ## Modal dialogs and popups
 

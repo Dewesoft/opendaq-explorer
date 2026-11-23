@@ -10,7 +10,7 @@ What must be true of any implementation's build, regardless of stack. The stack 
 
 **REQ-BUILD-02** No committed file contains an absolute path, a drive letter, a user's home directory, a machine name, or any value valid on only one machine or one platform. Build presets, editor configuration and helper scripts are committed files.
 
-**REQ-BUILD-03** Platform-specific code is confined to the shell entry point and to the settings facility. No view, model or service contains it. What counts is platform *behaviour* — asking the system where the executable lives, where a user's files belong, how a window is placed. A standard-library call that is merely spelled differently on one platform, such as a thread-safe time conversion, is not platform-specific code in this sense and may sit wherever it is used; confining those would push unrelated formatting into the entry point and make the rule useless.
+**REQ-BUILD-03** Platform-specific code is confined to the shell entry point and to the settings facility. No view, model or service contains it. What counts is platform *behaviour*: asking the system where the executable lives, where a user's files belong, how a window is placed. A standard-library call that is merely spelled differently on one platform, such as a thread-safe time conversion, is not platform-specific code in this sense and may sit wherever it is used; confining those would push unrelated formatting into the entry point and make the rule useless.
 
 ## Dependencies
 
@@ -24,7 +24,7 @@ What must be true of any implementation's build, regardless of stack. The stack 
 
 **REQ-BUILD-07** Building requires no edit to any file in the tree. Running the result requires no environment variable and no manual copying: the build places or references the SDK runtime and its modules so that the executable starts from the build output as-is.
 
-**REQ-BUILD-08** Where a dependency ships separate builds per configuration, the deployment step selects the one matching the configuration being built rather than guessing. A mismatch must fail at build time, not at start-up. A stack whose dependencies have no per-configuration builds has nothing to do here.
+**REQ-BUILD-08** Where a dependency ships separate builds per configuration, the deployment step selects the one matching the configuration being built. A mismatch must fail at build time, not at start-up. Where a dependency ships one configuration only, every configuration of the application is built to be compatible with it, and the README says so. A stack whose dependencies have no per-configuration builds has nothing to do here.
 
 **REQ-BUILD-09** Modules are found in the order given in the session page: the environment variable when it is set, otherwise the SDK's own default.
 

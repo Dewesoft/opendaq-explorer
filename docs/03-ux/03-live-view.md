@@ -1,4 +1,4 @@
-# 03 UX — Live View tab
+# 03 UX: Live View tab
 
 Requirement area: `REQ-LIVE`
 
@@ -8,7 +8,7 @@ Live View is for watching one signal closely: a rolling time chart above a spect
 
 ![Live View wireframe](../figures/wire-live-view.svg)
 
-**REQ-LIVE-01** The tab is a horizontal split: a signal tree on the left with a default width of 280 points, and a chart area that takes the remaining width. The chart area is a vertical split with the time chart above and the spectrum below, default 1:1. Both splitter positions persist.
+**REQ-LIVE-01** The tab is a horizontal split: a signal tree on the left, titled "Signals", with a default width of 280 points, and a chart area that takes the remaining width. The chart area is a vertical split with the time chart above and the spectrum below, default 1:1. Both splitter positions persist.
 
 ## Signal tree
 

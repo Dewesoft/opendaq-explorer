@@ -1,12 +1,16 @@
 # Operating rules for assistants building from this repository
 
-These rules are for an AI assistant, or a person acting like one, who builds an implementation from [`docs/`](docs/README.md) and a guide in [`guides/`](guides/). They are about how to work, not about the application; nothing here changes a requirement.
+These rules are for an AI assistant, or a person acting like one, who builds an implementation from [`docs/`](docs/README.md) and a guide in [`guides/`](guides/). They cover how to work, and nothing here changes a requirement.
 
 ## Reading order
 
 Read `docs/` in the numbered order given by its README, then the guide for the chosen stack, then this file. Do not start writing code before the reading is complete: most of the mistakes an implementation can make are decided in the architecture pages, which come after the UX pages.
 
 Do not read `implementations/` or the repository's history when building a new implementation. The existing implementations are reference builds made from the specification. An implementation built by reading them tests nothing, and it inherits their deviations as though the specification required them.
+
+## Building a profile
+
+A profile in [`profiles/`](profiles/) names a subset of the requirements, for a build that has to be smaller than the whole application. Build one only when asked to, by name. Read everything a full build reads, then the profile, and follow the profile's own reading rules: what it leaves out is absent, never stubbed. The profile's validation section replaces the walkthrough under Finishing, and a step it leaves to a person is reported as not run.
 
 ## Tooling for SDK lookups
 

@@ -20,7 +20,7 @@ from .widgets import Box, Button, Dropdown, Label, TextField
 if TYPE_CHECKING:
     from ..controller import Controller
 
-NOT_CONNECTED = "— (not connected)"
+NOT_CONNECTED = "(not connected)"
 
 
 class SectionHeader(Painted):

@@ -1,4 +1,4 @@
-# Implementation guide — Python with wxPython
+# Implementation guide: Python with wxPython
 
 This guide covers only what the specification leaves to the stack. Behaviour, layout and architecture are in [`../docs/`](../docs/README.md) and are not repeated here. Where this guide and the specification disagree, the specification wins.
 
@@ -33,7 +33,7 @@ This guide covers only what the specification leaves to the stack. Behaviour, la
 - A callable property's value is not callable. Cast it to `IFunction` (returns a value) or `IProcedure` (returns nothing) and call it with positional arguments.
 - `can_cast_from` raises `TypeError` rather than returning `False` when handed a plain Python scalar, and the binding already converts many values to native Python types. Guard every cast helper with an `isinstance` check first, or struct-field formatting, selection-entry text and the value tree will all throw on ordinary numbers.
 - `IStructType.field_types` raises; infer field types from the current field values. A `Range`-typed property rejects a generic struct: build it with `daq.Range(low, high)`. `daq.Struct(...)` needs SDK string, dictionary and type-manager objects, not Python ones.
-- `IProperty.min_value` and `max_value` return `INumber`, not a Python number, so every comparison and clamp raises `TypeError` until they are converted. This broke the build twice.
+- `IProperty.min_value` and `max_value` return `INumber`, not a Python number, so every comparison and clamp raises `TypeError` until they are converted.
 - Folder items and `get_signals(...)` with a search filter return `IComponent`; cast each to the interface you need.
 - A status value is an `IEnumeration`. Its `value` is the integer and its `name` the text; compare statuses by `name`, as the glossary does.
 - Create the stream reader with `skip_events` off, or the descriptor event never surfaces as a read status and a descriptor change goes unnoticed.
@@ -47,8 +47,8 @@ This guide covers only what the specification leaves to the stack. Behaviour, la
 ## wxPython specifics
 
 - **Tab strip.** `wx.Notebook` cannot host a control in its tab row, and the shell requires a theme combo at the right end of it. Draw the tab strip yourself as a custom panel and switch pages with `wx.Simplebook`, which is a book control with no controller of its own.
-- **Fonts.** `wx.Font.AddPrivateFont(filename)` takes a path, not bytes, so the packaged TTF must be reachable as a real file. Obtain one with `importlib.resources.as_file()` and register it once at start-up, before any font object is created. Size fonts with `wx.FontInfo(wx.Size(0, px))`, whose pixel size is the em size the shell's base text size names, so the number goes in unchanged; `wx.Font`'s point-size constructor takes typographic points and would come out a third too large. This is why the shell's font rule speaks of shipping the font rather than embedding bytes.
-- **Scale.** `wx.Window.FromDIP` converts a value written at the reference scale to the current display, and `GetDPIScaleFactor` reports the factor. wx applies the factor itself, so nothing multiplies by it a second time; doing so scales twice.
+- **Fonts.** `wx.Font.AddPrivateFont(filename)` takes a path, not bytes, so the packaged TTF must be reachable as a real file. Obtain one with `importlib.resources.as_file()` and register it once at start-up, before any font object is created. Size fonts with `wx.FontInfo(wx.Size(0, px))`, whose pixel size is the em size the shell's base text size names, so the number needs no conversion from points, only the display's scale factor, since a pixel size is in device pixels; `wx.Font`'s point-size constructor takes typographic points and would come out a third too large. This is why the shell's font rule speaks of shipping the font rather than embedding bytes.
+- **Scale.** `wx.Window.FromDIP` converts a value written at the reference scale to the current display, and `GetDPIScaleFactor` reports the factor. wx applies the factor itself, so nothing multiplies by it a second time; doing so scales twice. On Windows the Python interpreter does not declare itself DPI-aware, and wx does not do it for a script either: declare per-monitor awareness in the entry point before the `wx.App` is created. Without it the system draws the window at the reference scale and stretches it, the factor reads 1 on every display, and the text is soft on any display above 100 %.
 - **Drawing.** Charts and glyphs paint into an `wx.AutoBufferedPaintDC` wrapped in a `wx.GraphicsContext`, which gives antialiased paths and alpha. Call `SetDoubleBuffered(True)` on custom panels.
 - **Trees.** `wx.TreeCtrl` can set per-item text colour and font but cannot draw a full-row translucent selection band, a status dot and a node glyph the way the tree pages require. Use `wx.dataview.DataViewCtrl` with a `DataViewCustomRenderer`, or draw the tree yourself on a `wx.ScrolledWindow`. `wx.Colour` carries alpha, so the translucent Accent band is drawn directly.
 - **Read-only fields.** `wx.CheckBox` has no read-only state, only disabled. Paint the bool field yourself so a read-only one keeps its box and check mark in ReadOnlyText and ignores clicks, which the shell requires to look different from disabled.
@@ -67,7 +67,7 @@ This guide covers only what the specification leaves to the stack. Behaviour, la
 - Both trees are projections of the node model. A refresh diffs the new node list against the rows by path key and inserts, removes or updates, so expansion, selection and scroll position survive.
 - The property form updates each row's widget from the snapshot, skipping the widget that holds focus while an edit is in progress.
 - Replace a form's contents by swapping the whole body panel in one call inside `Freeze()` and `Thaw()`, not by destroying widgets one at a time.
-- The toolbar and both trees draw from the fields the refresh cached on each node — operation modes, current mode, available block types and statuses included. Reading any of those from the SDK while updating a view puts a network round trip on a click.
+- The toolbar and both trees draw from the fields the refresh cached on each node, including operation modes, current mode, available block types and statuses. Reading any of those from the SDK while updating a view puts a network round trip on a click.
 
 ## Threading mapping
 
@@ -84,7 +84,7 @@ This guide covers only what the specification leaves to the stack. Behaviour, la
 
 ## Settings
 
-- `wx.FileConfig` with an explicit path. Do **not** get that path from `wx.StandardPaths.Get().GetUserConfigDir()`: it calls the Windows shell directly and ignores the `APPDATA` environment variable, so the store cannot be relocated and two builds on one machine share it. Resolve the directory the persistence page names yourself — `APPDATA` on Windows, `~/Library/Application Support`, `$XDG_CONFIG_HOME` or `~/.config` — then append the `openDAQ/Explorer` folder and the file name.
+- `wx.FileConfig` with an explicit path. Do **not** get that path from `wx.StandardPaths.Get().GetUserConfigDir()`: it calls the Windows shell directly and ignores the `APPDATA` environment variable, so the store cannot be relocated and two builds on one machine share it. Resolve the directory the persistence page names yourself (`APPDATA` on Windows, `~/Library/Application Support`, `$XDG_CONFIG_HOME` or `~/.config`), then append the `openDAQ/Explorer` folder and the file name.
 - `FileConfig` writes on `Flush()`. Coalesce writes per user action rather than flushing in every setter, and flush once on close. Where atomicity is not guaranteed, write to a temporary file and rename.
 - Lists are stored as one entry per key with an index suffix, so the file stays readable and can be seeded by hand for the validation walkthrough.
 
@@ -92,4 +92,4 @@ This guide covers only what the specification leaves to the stack. Behaviour, la
 
 - Capture a window with `wx.ClientDC` blitted into a `wx.Bitmap` through a `wx.MemoryDC`, then `SaveFile(..., wx.BITMAP_TYPE_PNG)`. This reads the window's own pixels rather than the screen, so the window need not be focused or in front and another window covering it does not appear in the capture. It must however be shown and not minimized: a hidden window captures as black, and a minimized one reports no client size at all. It is how the wireframe comparison and the visual checks are produced.
 - On Windows the virtual environment's `python.exe` is a redirector that starts the real interpreter as a child process, so the application's window belongs to the child. Find the window by its title or by the child's process id, not by the id of the process you launched.
-- The walkthrough's interactive steps must be driven through real user-input events, not by calling handlers directly. A cursor that is never moved over a plot, or a field that is never focused, leaves the code paths the user actually exercises untested. wx leaves hit testing to the platform, so there is no faithful way to deliver a click to a control without the machine's own pointer: these steps take it over for as long as they run and the machine cannot be used meanwhile. Run them when it is free.
+- The walkthrough's interactive steps must be driven through real user-input events, not by calling handlers directly. A cursor that is never moved over a plot, or a field that is never focused, leaves the code paths the user exercises untested. wx leaves hit testing to the platform, so there is no faithful way to deliver a click to a control without the machine's own pointer: these steps take it over for as long as they run and the machine cannot be used meanwhile. Run them when it is free.

@@ -1,8 +1,8 @@
-# openDAQ Explorer — Specification
+# openDAQ Explorer specification
 
 openDAQ Explorer is a desktop application for discovering, configuring and monitoring openDAQ devices. This directory is its complete specification: what the application looks like, how it behaves, and how it is structured internally. The specification is independent of any programming language or UI toolkit. Stack-specific guides live in [`../guides/`](../guides/).
 
-The specification serves two readers at once. A person reads it to understand or review the application. An AI assistant reads it to build the application in one sitting. Both get the same text.
+The specification has two readers. A person reads it to understand or review the application, and an AI assistant reads it to build the application in one sitting. Both get the same text.
 
 ## Reading order
 
@@ -35,7 +35,7 @@ Read the pages in numeric order. Each page assumes the ones before it.
 
 The id is `REQ-<AREA>-<nn>`. The area is the page that defines it and the ids on a page are contiguous. A requirement that is removed or merged is deleted and its page renumbered, and every reference to it in this repository is updated in the same change; there are no withdrawn stubs. Ids exist so that a validation step, a deviation note or a review can point at one sentence. The text never relies on them: a passage that depends on a rule stated elsewhere restates the rule in words, so every paragraph stands on its own when read in isolation.
 
-**Requirements state intent.** A requirement says what must be true for the user, not how it is achieved, and names a number only when the user can see it: a default, a range, a list of choices, a latency bound. Where a requirement says "visibly", "small" or "does not overlap", the wireframe on that page is the reference. Constants an implementation chooses to meet a requirement belong in its code or its guide, not here.
+**Requirements state intent.** A requirement says what must be true for the user and leaves how to the implementation. It names a number only when the user can see it: a default, a range, a list of choices, a latency bound. Where a requirement says "visibly", "small" or "does not overlap", the wireframe on that page is the reference. Constants an implementation chooses to meet a requirement go in its code or its guide and stay out of these pages.
 
 **"Must" is binding, "should" is a strong default.** An implementation that deviates from a "should" documents why in its guide.
 

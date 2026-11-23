@@ -1,8 +1,8 @@
-# 04 Architecture — Property model
+# 04 Architecture: Property model
 
 Requirement area: `REQ-PROPM`
 
-The property editor draws from a snapshot of the selected component's properties, not from the component. The snapshot is rebuilt when the component reports a change or after the user writes. Meanwhile the field the user is typing in belongs to the user, not to the snapshot. This page defines the snapshot, the edit state, how each value type is read and written, and how callables are invoked. The visible behaviour is in the [Configuration page](../03-ux/02-configuration.md).
+The property editor draws from a snapshot of the selected component's properties, not from the component. The snapshot is rebuilt when the component reports a change or after the user writes. A rebuild does not touch the field the user is typing in. This page defines the snapshot, the edit state, how each value type is read and written, and how callables are invoked. The visible behaviour is in the [Configuration page](../03-ux/02-configuration.md).
 
 ## Snapshot
 
@@ -16,11 +16,11 @@ The property editor draws from a snapshot of the selected component's properties
 
 **REQ-PROPM-04** At most one field is in edit at a time. The edit state is the row path plus the text the user has typed. A row in edit shows that text; every other row shows the snapshot value. A snapshot rebuild does not change the edit state. The edit state is discarded on commit, on Escape, or when its row is no longer in the snapshot.
 
-**REQ-PROPM-05** A commit parses the text according to the row's value type. A value that does not parse is refused with an inline message and the field keeps the text. A value outside min or max is clamped and the message says so. A value equal to the snapshot value is not written.
+**REQ-PROPM-05** A commit parses the text according to the row's value type. A value that does not parse is refused with an inline message and the field keeps the text. A value outside min or max is clamped and the message says so. A value equal to the snapshot value is not written, and neither is a field left with the text it was given when editing began: the displayed text may be rounded, and writing it back would change the device's value without the user having typed anything.
 
 ## Writes
 
-**REQ-PROPM-06** A write is a command on the worker carrying the component, the property path and the typed value. The row shows busy until the result arrives. On success the refresh that follows shows the value the device holds, which may differ from what was sent if the device coerced it. On failure the row stores the SDK's message; the message is shown until the row is next edited or the device reports a different value for it.
+**REQ-PROPM-06** A write is a command on the worker carrying the component, the property path and the typed value. The row shows busy until the result arrives. On success the refresh that follows shows the value the device holds, which may differ from what was sent if the device coerced it. On failure the row stores the SDK's message; the message is shown until the row is next edited or the device reports a value for it other than the one it held when the write completed. A clamp note is kept and cleared the same way.
 
 ## Value types
 

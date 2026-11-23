@@ -1,4 +1,4 @@
-# openDAQ Explorer — C++ / Dear ImGui
+# openDAQ Explorer in C++ with Dear ImGui
 
 An implementation of the openDAQ Explorer specification in [`../../docs/`](../../docs/README.md), built with C++20,
 Dear ImGui, GLFW and OpenGL 3, following the stack guide in [`../../guides/cpp-imgui.md`](../../guides/cpp-imgui.md).
@@ -15,7 +15,7 @@ The openDAQ C++ SDK is published for Windows x64, Linux x64, Linux ARM64, macOS 
 | CMake | 3.24 | Any generator |
 | openDAQ C++ SDK | 3.40.1 | Installed separately; not downloaded by the build |
 | Git | any recent | Used by CMake to fetch the pinned dependencies on the first configure |
-| Linux only | — | X11 or Wayland development headers and OpenGL development files, as GLFW requires |
+| Linux only | none stated | X11 or Wayland development headers and OpenGL development files, as GLFW requires |
 
 The build checks the SDK version and fails configuration with a message naming the SDK, the minimum version and
 how to point the build at an installation.
@@ -122,5 +122,5 @@ executable's resource, and the macOS bundle's icon is assembled from the PNGs at
 - **Failed display reads are reported once per distinct message.** A read that fails during a refresh of a connected device keeps the previous value and opens the error dialog "Reading from the device failed" the first time that message occurs, so a device whose property always fails to read does not reopen the dialog on every refresh.
 - **A malformed setting is not rewritten until it is set again.** An unparseable value yields the default but stays in the file until the user changes that setting, like an unknown key.
 - **The trees list what the SDK reports as visible.** Channels, function blocks and signals are read with the SDK's default (visible-only) listings, so a component the device hides is not shown in either tree.
-- **All configurations use the release C runtime.** The SDK ships release binaries only, so Debug builds link `/MD` as well rather than mixing runtimes.
+- **All configurations use the release C runtime.** The SDK ships release binaries only, so Debug builds link `/MD` as well, which keeps the two runtimes from being mixed.
 - **Status-dot tooltips list every status.** The status that set the colour comes first (or "Active"/"Inactive"), followed by all statuses with their messages.

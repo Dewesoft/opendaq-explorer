@@ -1,4 +1,4 @@
-# 03 UX — Charts
+# 03 UX: Charts
 
 Requirement area: `REQ-CHART`
 
@@ -26,7 +26,7 @@ The wireframes on the Configuration and Live View pages show the intended propor
 
 **REQ-CHART-07** The time axis shows absolute time, spans the history length and ends at the newest sample, so the newest sample sits at the right edge. Two fixed labels at the ends read the oldest and newest time in the window; their positions never move, only their values change. Between them, ticks stand at regular absolute-time intervals and travel right to left with the data, labelled with seconds and milliseconds only, and a tick that would collide with an end label carries no label.
 
-**REQ-CHART-08** The value axis follows the data: it spans the minimum and maximum of the samples in the window with a small margin, and never collapses below a small fraction of the signal's full scale, or of the values' magnitude when the descriptor has no value range, so a flat signal keeps a sensible scale. The axis is labelled in the signal's unit.
+**REQ-CHART-08** The value axis follows the data: it spans the minimum and maximum of the samples in the window with a small margin, and never collapses below a small fraction of the signal's full scale, or of the values' magnitude when the descriptor has no value range, so a flat signal keeps a sensible scale. The axis is labelled in the signal's unit: the unit symbol stands once, at the top of the axis, and a tick label that would collide with it is left out.
 
 **REQ-CHART-09** The trace is drawn from a decimated series when the window holds more than two samples per pixel column, so drawing cost is bounded by plot width, never by sample rate.
 
@@ -42,13 +42,13 @@ The wireframes on the Configuration and Live View pages show the intended propor
 
 **REQ-CHART-13** The frequency axis runs from 0 to the Nyquist frequency, labelled in the readout's unit. The level axis is fixed to the range the user set, in dBFS.
 
-**REQ-CHART-14** A peak marker is always shown at the bin with the highest level, with a label in Accent reading its frequency and level in the readout formats but at three significant figures, the label being a glanceable annotation rather than a measurement, where the readout's six digits crowd the plot. The label never covers the readout and never leaves the plot area. Only the spectrum the application computes itself has a peak marker; it does not depend on hovering.
+**REQ-CHART-14** A peak marker is always shown at the bin with the highest level, with a label in Accent reading its frequency and level in the readout formats but at three significant figures, because the label is read at a glance and the readout's six digits would crowd the plot. The label never covers the readout and never leaves the plot area. Only the spectrum the application computes itself has a peak marker; it does not depend on hovering.
 
 **REQ-CHART-15** The spectrum is recomputed on a fixed hop defined in the streaming page, not on every frame that delivers samples.
 
 ## Value mode
 
-**REQ-CHART-16** A signal is shown in value mode when it cannot be charted as a time series, which is to say whenever it does not meet the streaming page's test for a time-series reader: a domain signal, no dimensions and a numeric scalar sample type. The test is stated positively, and in one place, so that every sample type has an answer, including the SDK's undefined and null kinds, which no list of chartable types would have caught. Sample rate plays no part; a numeric signal with a domain is always charted, however slow or irregular. Value mode shows the series name in TextDim, the last value in Text at one and a half times the base text size, crisp at that size, and beneath it, when the signal has a domain, the time of that value in the readout format. A value with more lines than fit at that size is shown at the base size instead. The value updates on every frame that delivers a sample.
+**REQ-CHART-16** A signal is shown in value mode when it cannot be charted as a time series, which is to say whenever it does not meet the streaming page's test for a time-series reader: a domain signal, no dimensions and a numeric scalar sample type. Because the test says what a time series is, every other sample type falls into value mode, including the SDK's undefined and null kinds. Sample rate plays no part; a numeric signal with a domain is always charted, however slow or irregular. Value mode shows the series name in TextDim, the last value in Text at one and a half times the base text size, crisp at that size, and beneath it, when the signal has a domain, the time of that value in the readout format. A value with more lines than fit at that size is shown at the base size instead. The value updates on every frame that delivers a sample.
 
 **REQ-CHART-17** Last values are formatted by kind: numeric as the readout value with unit; complex as "re + im i"; range as the two bounds separated by an ellipsis; struct as one "field: value" line per field, each value formatted by these rules; text as the text itself; binary as the text when it decodes as UTF-8 and otherwise as its byte count. A line that does not fit the panel's width is ellipsised.
 

@@ -112,7 +112,7 @@
 <line x1="916" y1="343" x2="924" y2="335" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/>
 <text x="580" y="368" font-size="13" fill="#E04F4F" text-anchor="start" font-weight="normal">Input</text>
 <rect x="622" y="355" width="300" height="20" rx="3" fill="rgba(140,140,140,0.10)" stroke="#8C8C8C" stroke-width="1.5"/>
-<text x="630" y="369.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">— (not connected)</text>
+<text x="630" y="369.5" font-size="13" fill="#8C8C8C" text-anchor="start" font-weight="normal">(not connected)</text>
 <polygon points="906,363.0 914,363.0 910,368.0" fill="#8C8C8C"/>
 <rect x="580" y="384" width="344" height="74" rx="2" fill="none" stroke="rgba(140,140,140,0.35)" stroke-width="1.5"/>
 <text x="752.0" y="425.0" font-size="13" fill="rgba(140,140,140,0.35)" text-anchor="middle" font-weight="normal" font-style="italic">Waiting for samples…</text>
