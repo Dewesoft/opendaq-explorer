@@ -2,9 +2,9 @@
 
 A specification for a cross-platform desktop application that finds openDAQ devices, configures them, and charts their signals live.
 
-The application has three tabs. **Devices** discovers devices on the network, connects to them, and keeps them connected across a lost link. **Configuration** shows a connected device's component tree and edits its properties, with a live preview of any signal beside them. **Live View** charts a chosen signal as a time series, a spectrum, an array or a single value, following whatever the signal's descriptor says it is rather than anything the user has to pick.
+The application has three tabs. **Devices** discovers devices on the network, connects to them, and keeps them connected across a lost link. **Configuration** shows a connected device's component tree and edits its properties, with a live preview of any signal beside them. **Live View** charts a chosen signal as a time series, a spectrum, an array or a single value. The signal's descriptor decides which, so the user never has to pick.
 
-The specification is the point of this repository. It is meant to be complete enough to build the application from without asking a question. The two implementations in [`implementations/`](implementations/) were built from it that way, each by an agent that saw only the specification and its stack's guide, and they are kept as reference builds. Where an implementation and the specification differ, the specification is right.
+This repository is mainly the specification, which is meant to be complete enough to build the application from without asking a question. The two implementations in [`implementations/`](implementations/) were built from it that way, each by an agent that saw only the specification and its stack's guide, and they are kept as reference builds. Where an implementation and the specification differ, the specification is right.
 
 ## Building from this
 
@@ -24,7 +24,8 @@ Each [release](https://github.com/Dewesoft/opendaq-explorer/releases) carries C+
 |---|---|
 | [`docs/`](docs/README.md) | The specification: overview, glossary, the UX pages, the architecture pages, the validation walkthrough and the build rules |
 | [`docs/figures/`](docs/figures/) | Wireframes and the glyph sheet. The pages treat these as the reference wherever they say "visibly", "small" or "does not overlap" |
-| [`guides/`](guides/) | Per-stack notes — currently C++ with Dear ImGui, and Python with wxPython |
+| [`guides/`](guides/) | Per-stack notes, currently for C++ with Dear ImGui and for Python with wxPython |
+| [`profiles/`](profiles/) | Named subsets of the requirements, for a build that has to be smaller than the whole application. The only one so far is [`demo`](profiles/demo.md), which keeps all three tabs with plain property types and the time chart only |
 | [`assets/`](assets/) | The font and application icon that a built application ships, with their licences |
 | [`implementations/`](implementations/) | Reference builds: [C++ with Dear ImGui](implementations/cpp-imgui/) and [Python with wxPython](implementations/python-wx/), each with a README covering prerequisites, build commands and its deviations |
 
@@ -34,9 +35,9 @@ Every requirement carries an identifier of the form `REQ-<AREA>-<nn>` and states
 
 The walkthrough in [`docs/05-validation.md`](docs/05-validation.md) comes in three tiers: static checks that read the tree and need no build, headless checks that run the application from a seeded settings file, and interactive checks at the window.
 
-Its last step is a coverage check. It extracts the requirement identifiers from the specification and from the walkthrough and diffs the two lists, so a requirement cannot be added without being validated, and a validation step cannot cite a requirement that does not exist. That check is what keeps the two documents honest as they change.
+Its last step is a coverage check. It extracts the requirement identifiers from the specification and from the walkthrough and diffs the two lists, so a requirement cannot be added without being validated, and a validation step cannot cite a requirement that does not exist.
 
-The specification has been handed to an agent with no access to any existing implementation, once for each stack. Both builds produced a working application, and the latest pair is what [`implementations/`](implementations/) holds. Whatever those builds could not settle from the documents alone became the corrections in this repository's history — which is the useful part, and the reason the exercise is worth repeating whenever the specification moves. A repeat run copies `docs/`, `guides/`, `assets/` and `AGENTS.md` into an empty directory with no history, so the agent cannot see the existing implementations.
+The specification has been handed to an agent with no access to any existing implementation, once for each stack. Both builds produced a working application, and the latest pair is what [`implementations/`](implementations/) holds. Whatever those builds could not settle from the documents alone became the corrections in this repository's history, which is why the exercise is worth repeating whenever the specification changes. A repeat run copies `docs/`, `guides/`, `profiles/`, `assets/` and `AGENTS.md` into an empty directory with no history, so the agent cannot see the existing implementations.
 
 ## Licence
 
