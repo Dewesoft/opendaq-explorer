@@ -14,11 +14,11 @@ A profile in [`profiles/`](profiles/) names a subset of the requirements, for a 
 
 ## Tooling for SDK lookups
 
-The specification names openDAQ concepts, never SDK identifiers. To find what a concept is called in the chosen stack, use the openDAQ MCP server or the Dewesoft RT MCP server when one is available in the session. They answer API questions directly and are the preferred route.
+The specification names openDAQ concepts, never SDK identifiers. To find what a concept is called in the chosen stack, use the [DewesoftE plugin](https://github.com/Dewesoft/ai-plugins) when it is available in the session. Its MCP server, `dewesoft-e-mcp`, also works without the plugin, and so does the openDAQ MCP server. They answer API questions directly and are the preferred route.
 
-When neither is available, look the answer up in the installed SDK for the chosen stack: its headers, type stubs, reference documentation or interactive introspection, whichever the stack provides. Do not guess an identifier and do not infer one from another language's naming.
+When none of them is available, look the answer up in the installed SDK for the chosen stack: its headers, type stubs, reference documentation or interactive introspection, whichever the stack provides. Do not guess an identifier and do not infer one from another language's naming.
 
-Neither server is a prerequisite. An implementation built without them must be indistinguishable from one built with them.
+None of them is a prerequisite. An implementation built without them must be indistinguishable from one built with them.
 
 ## Prerequisites
 

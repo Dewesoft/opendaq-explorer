@@ -1,14 +1,24 @@
 # openDAQ Explorer
 
-A specification for a cross-platform desktop application that finds openDAQ devices, configures them, and charts their signals live.
+openDAQ Explorer is a specification for a cross-platform desktop application that finds openDAQ devices, configures them, and charts their signals live. It is written for an AI agent to build from, and we made it to show what AI can do with openDAQ. The devices describe their own channels and settings, so the application needs no code for a particular model.
 
 The application has three tabs. **Devices** discovers devices on the network, connects to them, and keeps them connected across a lost link. **Configuration** shows a connected device's component tree and edits its properties, with a live preview of any signal beside them. **Live View** charts a chosen signal as a time series, a spectrum, an array or a single value. The signal's descriptor decides which, so the user never has to pick.
 
-This repository is mainly the specification, which is meant to be complete enough to build the application from without asking a question. The two implementations in [`implementations/`](implementations/) were built from it that way, each by an agent that saw only the specification and its stack's guide, and they are kept as reference builds. Where an implementation and the specification differ, the specification is right.
+This repository is mainly the specification, which is meant to be complete enough to build the application from without asking a question. The two implementations in [`implementations/`](implementations/) were each built from it by an agent that saw only the specification, its stack's guide and the operating rules in [`AGENTS.md`](AGENTS.md). They are kept as reference builds, and where one differs from the specification, the specification is right.
 
 ## Building from this
 
-Read [`docs/`](docs/README.md) in the order its README gives. The UX pages come first, but the architecture pages decide most of what matters, so finish the reading before writing any code.
+Clone the repository, open your AI agent in it and enter:
+
+```
+Follow AGENTS.md and build openDAQ Explorer from docs/ using the C++ guide, then run the validation walkthrough.
+```
+
+For Python, ask for the Python guide. To build your own version, change the requirements in `docs/` first.
+
+The [DewesoftE plugin](https://github.com/Dewesoft/ai-plugins) for Claude Code and Codex is optional. It lets the agent look up openDAQ calls in the documentation and try them on a real or simulated device.
+
+To build it by hand, read [`docs/`](docs/README.md) in the order its README gives. The UX pages come first, but the architecture pages decide most of what matters, so finish the reading before writing any code.
 
 Then read the guide for your stack in [`guides/`](guides/). A guide covers only what the specification deliberately leaves to the stack, and never restates behaviour. Where a guide and the specification disagree, the specification wins.
 
@@ -37,7 +47,9 @@ The walkthrough in [`docs/05-validation.md`](docs/05-validation.md) comes in thr
 
 Its last step is a coverage check. It extracts the requirement identifiers from the specification and from the walkthrough and diffs the two lists, so a requirement cannot be added without being validated, and a validation step cannot cite a requirement that does not exist.
 
-The specification has been handed to an agent with no access to any existing implementation, once for each stack. Both builds produced a working application, and the latest pair is what [`implementations/`](implementations/) holds. Whatever those builds could not settle from the documents alone became the corrections in this repository's history, which is why the exercise is worth repeating whenever the specification changes. A repeat run copies `docs/`, `guides/`, `profiles/`, `assets/` and `AGENTS.md` into an empty directory with no history, so the agent cannot see the existing implementations.
+The specification itself is tested by having agents build from it without seeing an existing implementation. Whatever they cannot settle from the documents becomes a correction to the specification. The builds in [`implementations/`](implementations/) predate the latest corrections, so they may differ from it in small ways.
+
+To repeat the test, copy `docs/`, `guides/`, `profiles/`, `assets/` and `AGENTS.md` into an empty directory with no history, and have the agent build there.
 
 ## Licence
 
