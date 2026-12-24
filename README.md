@@ -2,6 +2,10 @@
 
 openDAQ Explorer is a specification for a cross-platform desktop application that finds openDAQ devices, configures them, and charts their signals live. It is written for an AI agent to build from, and we made it to show what AI can do with openDAQ. The devices describe their own channels and settings, so the application needs no code for a particular model.
 
+![Live View in the C++ reference build, charting a simulated sine signal above its spectrum](.github/images/live-view.png)
+
+*Live View in the C++ reference build, with a simulated device.*
+
 The application has three tabs. **Devices** discovers devices on the network, connects to them, and keeps them connected across a lost link. **Configuration** shows a connected device's component tree and edits its properties, with a live preview of any signal beside them. **Live View** charts a chosen signal as a time series, a spectrum, an array or a single value. The signal's descriptor decides which, so the user never has to pick.
 
 This repository is mainly the specification, which is meant to be complete enough to build the application from without asking a question. The two implementations in [`implementations/`](implementations/) were each built from it by an agent that saw only the specification, its stack's guide and the operating rules in [`AGENTS.md`](AGENTS.md). They are kept as reference builds, and where one differs from the specification, the specification is right.
